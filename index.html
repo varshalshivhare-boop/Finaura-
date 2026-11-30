@@ -216,7 +216,7 @@
   /* Floating Customizer Toggle Button */
   #cust-fab {
     position: fixed;
-    bottom: 56px;
+    bottom: 90px; /* above the bottom dock bar */
     right: 24px;
     z-index: 9998;
     width: 44px; height: 44px;
@@ -672,7 +672,7 @@
     inset: 0;
     z-index: 0;
     pointer-events: none;
-    background: #000000 !important;
+    background: #000000; /* AMOLED default — overridden by setBg() via inline style */
   }
 
   .wood-wall-left, .wood-wall-right, .fireplace-glow {
@@ -3697,7 +3697,19 @@
     };
 
     function setBg(key, el) {
-      document.querySelector('.room-backdrop').style.background = bgPresets[key];
+      const backdrop = document.querySelector('.room-backdrop');
+      const canvas   = document.getElementById('silk-canvas');
+
+      if (key === 'amoled') {
+        // AMOLED: pure black base + show aurora canvas
+        backdrop.style.background = bgPresets['amoled'];
+        if (canvas) canvas.style.display = '';
+      } else {
+        // All other themes: use their preset, hide aurora canvas so bg shows through
+        backdrop.style.background = bgPresets[key];
+        if (canvas) canvas.style.display = 'none';
+      }
+
       document.querySelectorAll('.cust-theme-btn').forEach(b => b.classList.remove('active'));
       el.classList.add('active');
     }
@@ -4193,10 +4205,11 @@
       document.head.appendChild(styleEl);
     }
 
-    // ─── AMOLED Pure Black Background + Luminescent Fluid Waves ───
+    // ─── Original Pure AMOLED Signature Background — restored ───
     (function initAmoledSilkCanvas() {
       const canvas = document.getElementById('silk-canvas');
       if (!canvas) return;
+      canvas.style.display = '';
       const ctx = canvas.getContext('2d');
       let w = canvas.width = window.innerWidth;
       let h = canvas.height = window.innerHeight;
@@ -4208,60 +4221,57 @@
 
       let t = 0;
       function renderAmoledWaves() {
-        t += 0.008;
+        t += 0.004; // slower drift — premium feel
         ctx.clearRect(0, 0, w, h);
 
-        // Pure True AMOLED Black
+        // Pure AMOLED black base
         ctx.fillStyle = '#000000';
         ctx.fillRect(0, 0, w, h);
 
-        // Luminous aurora streams that provide rich optical data for liquidGL refraction
-        const colors = [
-          [56, 189, 248],  // Electric Cyan
-          [168, 85, 247],  // Vivid Violet
-          [16, 185, 129],  // Emerald
-          [249, 115, 22]   // Amber
+        // Signature aurora streams — same as original customizer AMOLED preset
+        const streams = [
+          { color: [56, 189, 248],  alpha: 0.13, speed: 0.6,  offset: 0    }, // Electric Cyan
+          { color: [168, 85, 247],  alpha: 0.10, speed: 0.4,  offset: 1.4  }, // Vivid Violet
+          { color: [16, 185, 129],  alpha: 0.07, speed: 0.35, offset: 2.8  }, // Emerald
+          { color: [249, 115, 22],  alpha: 0.05, speed: 0.25, offset: 4.2  }, // Amber glow
         ];
 
-        for (let i = 0; i < 4; i++) {
+        streams.forEach((s, i) => {
           ctx.beginPath();
-          const alpha = 0.22 - (i * 0.04);
-          const c = colors[i % colors.length];
-          ctx.fillStyle = `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${alpha})`;
+          ctx.fillStyle = `rgba(${s.color[0]},${s.color[1]},${s.color[2]},${s.alpha})`;
           ctx.moveTo(0, h);
-
-          for (let x = 0; x <= w; x += 25) {
-            const wave1 = Math.sin(x * 0.0022 + t * 0.8 + i * 1.4) * 90;
-            const wave2 = Math.cos(x * 0.0042 - t * 0.45 + i) * 55;
-            const y = h * 0.65 - (i * 55) + wave1 + wave2;
+          for (let x = 0; x <= w; x += 20) {
+            const wave1 = Math.sin(x * 0.0018 + t * s.speed + s.offset) * 70;
+            const wave2 = Math.cos(x * 0.0035 - t * s.speed * 0.6 + i) * 40;
+            const y = h * 0.72 - (i * 45) + wave1 + wave2;
             ctx.lineTo(x, y);
           }
-
           ctx.lineTo(w, h);
           ctx.closePath();
           ctx.fill();
 
-          // Luminous glowing crest on top waves
-          if (i === 0 || i === 1) {
-            ctx.save();
-            ctx.lineWidth = 2.2;
-            ctx.strokeStyle = `rgba(${c[0]}, ${c[1]}, ${c[2]}, 0.55)`;
-            ctx.shadowColor = `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
-            ctx.shadowBlur = 20;
+          // Glowing crest edge on top two streams
+          if (i < 2) {
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = `rgba(${s.color[0]},${s.color[1]},${s.color[2]},0.4)`;
+            ctx.shadowColor = `rgb(${s.color[0]},${s.color[1]},${s.color[2]})`;
+            ctx.shadowBlur = 18;
             ctx.stroke();
-            ctx.restore();
+            ctx.shadowBlur = 0;
           }
-        }
+        });
 
         requestAnimationFrame(renderAmoledWaves);
       }
       renderAmoledWaves();
     })();
 
-    // ─── Set AMOLED as default background on load ───
+    // ─── Set AMOLED as default background on load + open customizer ───
     window.addEventListener('DOMContentLoaded', () => {
       const amoledBtn = document.querySelector('.cust-theme-btn[onclick*="amoled"]');
       if (amoledBtn) setBg('amoled', amoledBtn);
+      // Open customizer panel so user can pick background theme directly
+      document.getElementById('customizer-panel').classList.add('open');
     });
 
     window.addEventListener('load', () => {
