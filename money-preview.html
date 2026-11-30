@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: #040308;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    }
+    .vision-glass {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.09) 0%, rgba(20, 24, 38, 0.45) 50%, rgba(12, 15, 24, 0.6) 100%);
+      backdrop-filter: blur(var(--blur-amount, 44px)) saturate(200%) brightness(110%);
+      -webkit-backdrop-filter: blur(var(--blur-amount, 44px)) saturate(200%) brightness(110%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 
+        0 30px 80px -15px rgba(0, 0, 0, 0.8),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.35),
+        inset 0 -1.5px 2px rgba(0, 0, 0, 0.4);
+    }
+  </style>
+</head>
+<body class="bg-[#040308] text-white select-none">
+  <div class="relative w-full h-[520px] rounded-2xl overflow-hidden border border-white/10 shadow-2xl">
+
+    <!-- Top Floating Toolbar -->
+    <div class="absolute top-3 left-4 right-4 z-30 flex items-center justify-between">
+      <!-- Background Modes -->
+      <div class="flex items-center gap-1.5 p-1 rounded-full bg-black/60 backdrop-blur-md border border-white/15">
+        <button class="bg-mode-btn px-3 py-1 rounded-full text-[11px] font-semibold text-white bg-white/20 transition-all" onclick="setVideoMode('blend-purple', this)">
+          🟣 Purple Fumes
+        </button>
+        <button class="bg-mode-btn px-3 py-1 rounded-full text-[11px] font-medium text-white/60 hover:text-white transition-all" onclick="setVideoMode('blend-aurora', this)">
+          🌊 Cyan Aurora
+        </button>
+        <button class="bg-mode-btn px-3 py-1 rounded-full text-[11px] font-medium text-white/60 hover:text-white transition-all" onclick="setVideoMode('original', this)">
+          ⬛ Black BG
+        </button>
+      </div>
+
+      <!-- Max Speed Selector & Glass Controls -->
+      <div class="flex items-center gap-2 p-1.5 px-3 rounded-full bg-black/75 backdrop-blur-md border border-amber-500/30 shadow-[0_0_15px_rgba(245,158,11,0.2)]">
+        <span class="text-[11px] text-amber-400 font-bold flex items-center gap-1">⚡ Speed:</span>
+        <button class="speed-btn px-2 py-0.5 rounded text-[10.5px] font-bold text-white/60 hover:text-white" onclick="setPlaybackSpeed(2.5, this)">2.5x</button>
+        <button class="speed-btn px-2 py-0.5 rounded text-[10.5px] font-bold text-white/60 hover:text-white" onclick="setPlaybackSpeed(5.0, this)">5.0x</button>
+        <button class="speed-btn px-2.5 py-0.5 rounded text-[10.5px] font-bold text-black bg-amber-400 shadow-[0_0_12px_#f59e0b] border border-amber-300" onclick="setPlaybackSpeed(8.0, this)">🔥 8.0x MAX</button>
+        <button class="speed-btn px-2 py-0.5 rounded text-[10.5px] font-bold text-white/60 hover:text-white" onclick="setPlaybackSpeed(12.0, this)">🚀 12x</button>
+
+        <div class="w-px h-4 bg-white/20"></div>
+
+        <button id="btnToggleGlass" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 hover:bg-emerald-500/30 transition-all" onclick="toggleGlassCard()">
+          Glass: ON
+        </button>
+      </div>
+    </div>
+
+    <!-- Underlying Ambient Fume Canvas (Layer 1) -->
+    <canvas id="ambientCanvas" class="absolute inset-0 w-full h-full z-0"></canvas>
+
+    <!-- Uploaded Money Rain Video (Layer 2 - Screen Blend + MAX Speed Fall) -->
+    <video id="moneyVideo" autoplay loop muted playsinline class="absolute inset-0 w-full h-full object-cover z-10 pointer-events-none transition-all duration-300" style="mix-blend-mode: screen; opacity: 0.98;">
+      <source src="http://localhost:3005/money-rain.mp4" type="video/mp4">
+      <source src="money-rain.mp4" type="video/mp4">
+    </video>
+
+    <!-- Floating Finaura Glass Plate Card (Layer 3) -->
+    <div id="sampleGlassCard" class="vision-glass absolute z-20 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[460px] rounded-3xl p-5 transition-all duration-300 pointer-events-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981]"></span>
+          <span class="text-xs font-bold tracking-widest text-white/90">FINAURA SPATIAL GLASS</span>
+        </div>
+        <span class="text-xs font-semibold tabular-nums text-white/90">₹ 40,000.00</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 mt-3.5">
+        <div class="p-3 rounded-2xl bg-white/[0.04] border border-white/10 shadow-inner">
+          <div class="text-[10px] uppercase tracking-wider text-emerald-400 font-bold">Safe-to-Spend</div>
+          <div class="text-2xl font-bold text-white mt-1">₹ 15,000</div>
+          <div class="text-[9.5px] text-white/50 mt-1">Free flexible cashflow</div>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-white/[0.04] border border-white/10 shadow-inner">
+          <div class="text-[10px] uppercase tracking-wider text-cyan-400 font-bold">Commitments</div>
+          <div class="text-2xl font-bold text-white mt-1">₹ 12,000</div>
+          <div class="text-[9.5px] text-white/50 mt-1">Protected auto-debits</div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between mt-3.5 pt-2.5 border-t border-white/10 text-[10.5px]">
+        <span class="text-white/60">Currency fall rate accelerated</span>
+        <span id="rateLabel" class="text-amber-400 font-bold">⚡ 8.0x MAX TURBO Active</span>
+      </div>
+    </div>
+
+    <!-- Bottom Toast Info -->
+    <div class="absolute bottom-3 left-4 right-4 z-30 flex items-center justify-between text-[11px] text-white/50 bg-black/50 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/10">
+      <span>Black background seamlessly isolated via <code>mix-blend-mode: screen</code></span>
+      <span class="text-emerald-400">Finaura codebase intact & untouched</span>
+    </div>
+
+  </div>
+
+  <script>
+    // Canvas Ambient Animated Wave Layer
+    const canvas = document.getElementById('ambientCanvas');
+    const ctx = canvas.getContext('2d');
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    let currentMode = 'blend-purple';
+    let t = 0;
+
+    function drawAmbient() {
+      t += 0.012;
+      ctx.clearRect(0, 0, width, height);
+
+      // Deep atmospheric dark gradient
+      const bgGrad = ctx.createLinearGradient(0, 0, width, height);
+      if (currentMode === 'blend-purple') {
+        bgGrad.addColorStop(0, '#06030c');
+        bgGrad.addColorStop(0.5, '#12071f');
+        bgGrad.addColorStop(1, '#05020a');
+      } else if (currentMode === 'blend-aurora') {
+        bgGrad.addColorStop(0, '#020b12');
+        bgGrad.addColorStop(0.5, '#051824');
+        bgGrad.addColorStop(1, '#02070d');
+      } else {
+        bgGrad.addColorStop(0, '#000000');
+        bgGrad.addColorStop(1, '#000000');
+      }
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      if (currentMode === 'original') {
+        requestAnimationFrame(drawAmbient);
+        return;
+      }
+
+      // Volumetric Fume Waves
+      for (let i = 0; i < 4; i++) {
+        ctx.beginPath();
+        const baseColor = currentMode === 'blend-purple' 
+          ? [140 + i * 20, 45, 230 - i * 15] 
+          : [20, 160 + i * 20, 210];
+        
+        ctx.fillStyle = `rgba(${baseColor[0]}, ${baseColor[1]}, ${baseColor[2]}, ${0.12 - i * 0.02})`;
+        ctx.moveTo(0, height);
+
+        for (let x = 0; x <= width; x += 15) {
+          const wave1 = Math.sin(x * 0.003 + t * 0.8 + i) * 65;
+          const wave2 = Math.cos(x * 0.006 - t * 0.5 + i * 1.5) * 40;
+          const y = height * 0.65 - (i * 45) + wave1 + wave2;
+          ctx.lineTo(x, y);
+        }
+
+        ctx.lineTo(width, height);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      requestAnimationFrame(drawAmbient);
+    }
+    drawAmbient();
+
+    // Video Speed & Mode Management
+    const video = document.getElementById('moneyVideo');
+    let activeSpeed = 8.0;
+
+    function applyMaxSpeed() {
+      if (video) {
+        video.playbackRate = activeSpeed;
+        video.defaultPlaybackRate = activeSpeed;
+      }
+    }
+
+    video.addEventListener('loadeddata', applyMaxSpeed);
+    video.addEventListener('play', applyMaxSpeed);
+    video.addEventListener('ratechange', () => {
+      if (video.playbackRate !== activeSpeed) {
+        video.playbackRate = activeSpeed;
+      }
+    });
+
+    // Ensure speed is applied immediately
+    applyMaxSpeed();
+    setInterval(applyMaxSpeed, 500);
+
+    window.setPlaybackSpeed = function(rate, btn) {
+      activeSpeed = rate;
+      applyMaxSpeed();
+
+      document.querySelectorAll('.speed-btn').forEach(b => {
+        b.className = 'speed-btn px-2 py-0.5 rounded text-[10.5px] font-bold text-white/60 hover:text-white transition-all';
+      });
+      btn.className = 'speed-btn px-2.5 py-0.5 rounded text-[10.5px] font-bold text-black bg-amber-400 shadow-[0_0_12px_#f59e0b] border border-amber-300 transition-all';
+
+      const rateLabel = document.getElementById('rateLabel');
+      if (rateLabel) {
+        rateLabel.textContent = `⚡ ${rate}x ${rate >= 8.0 ? 'MAX TURBO' : 'Speed'} Active`;
+      }
+    };
+
+    window.setVideoMode = function(mode, btn) {
+      currentMode = mode;
+      document.querySelectorAll('.bg-mode-btn').forEach(b => {
+        b.className = 'bg-mode-btn px-3 py-1 rounded-full text-[11px] font-medium text-white/60 hover:text-white transition-all';
+      });
+      btn.className = 'bg-mode-btn px-3 py-1 rounded-full text-[11px] font-semibold text-white bg-white/20 transition-all';
+
+      if (mode === 'original') {
+        video.style.mixBlendMode = 'normal';
+      } else {
+        video.style.mixBlendMode = 'screen';
+      }
+    };
+
+    window.toggleGlassCard = function() {
+      const card = document.getElementById('sampleGlassCard');
+      const btn = document.getElementById('btnToggleGlass');
+      if (card.style.display === 'none') {
+        card.style.display = 'block';
+        btn.textContent = 'Glass: ON';
+        btn.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 hover:bg-emerald-500/30 transition-all';
+      } else {
+        card.style.display = 'none';
+        btn.textContent = 'Glass: OFF';
+        btn.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/10 text-white/60 border border-white/20 hover:bg-white/20 transition-all';
+      }
+    };
+  </script>
+</body>
+</html>

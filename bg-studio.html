@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: #040308;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .vision-glass {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(20, 24, 38, 0.42) 50%, rgba(12, 15, 24, 0.58) 100%);
+      backdrop-filter: blur(var(--blur-amount, 48px)) saturate(200%) brightness(110%);
+      -webkit-backdrop-filter: blur(var(--blur-amount, 48px)) saturate(200%) brightness(110%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 
+        0 30px 80px -15px rgba(0, 0, 0, 0.8),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.35),
+        inset 0 -1.5px 2px rgba(0, 0, 0, 0.4);
+    }
+  </style>
+</head>
+<body class="bg-[#040308] text-white select-none">
+  <div class="relative w-full h-[450px] rounded-2xl overflow-hidden border border-white/10 shadow-2xl">
+
+    <!-- Top Floating Toolbar -->
+    <div class="absolute top-3 left-4 right-4 z-30 flex items-center justify-between">
+      <!-- Background Presets -->
+      <div class="flex items-center gap-1.5 p-1 rounded-full bg-black/60 backdrop-blur-md border border-white/15">
+        <button class="bg-btn px-3 py-1 rounded-full text-[11px] font-semibold text-white bg-white/20 transition-all" onclick="setPreset('purple', this)">
+          🟣 Purple Silk Fumes
+        </button>
+        <button class="bg-btn px-3 py-1 rounded-full text-[11px] font-medium text-white/60 hover:text-white transition-all" onclick="setPreset('aurora', this)">
+          🌊 Cyan Aurora
+        </button>
+        <button class="bg-btn px-3 py-1 rounded-full text-[11px] font-medium text-white/60 hover:text-white transition-all" onclick="setPreset('cosmic', this)">
+          🌌 Deep Cosmic
+        </button>
+      </div>
+
+      <!-- Glass Toggle & Blur Slider -->
+      <div class="flex items-center gap-3 p-1.5 px-3 rounded-full bg-black/60 backdrop-blur-md border border-white/15">
+        <label class="flex items-center gap-2 text-[11px] text-white/70 cursor-pointer">
+          <span>Glass Blur:</span>
+          <input type="range" id="sliderBlur" min="15" max="70" value="48" class="w-16 accent-cyan-400 cursor-pointer" oninput="updateBlur(this.value)">
+          <span id="lblBlur" class="font-mono text-cyan-300 w-8">48px</span>
+        </label>
+        <div class="w-px h-4 bg-white/20"></div>
+        <button id="btnToggleGlass" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 hover:bg-cyan-500/30 transition-all" onclick="toggleGlassCard()">
+          Glass: ON
+        </button>
+      </div>
+    </div>
+
+    <!-- Background Canvas -->
+    <canvas id="bgCanvas"></canvas>
+
+    <!-- Floating Sample Glass Plate Card (To evaluate real glass refraction!) -->
+    <div id="sampleGlassCard" class="vision-glass absolute z-20 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[460px] rounded-3xl p-5 transition-all duration-300 pointer-events-auto">
+      <!-- Top Pill Header inside Card -->
+      <div class="flex items-center justify-between pb-3 border-b border-white/10">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_#f59e0b]"></span>
+          <span class="text-xs font-bold tracking-widest text-white/90">FINAURA SPATIAL GLASS</span>
+        </div>
+        <span class="text-xs font-semibold tabular-nums text-white/80">₹ 40,000.00</span>
+      </div>
+
+      <!-- Card Content Grid -->
+      <div class="grid grid-cols-2 gap-3 mt-3.5">
+        <!-- Safe-to-Spend -->
+        <div class="p-3 rounded-2xl bg-white/[0.04] border border-white/10 shadow-inner">
+          <div class="text-[10px] uppercase tracking-wider text-emerald-400 font-bold">Safe-to-Spend</div>
+          <div class="text-2xl font-bold text-white mt-1">₹ 15,000</div>
+          <div class="text-[9.5px] text-white/50 mt-1">Flexible • 42% of funds</div>
+        </div>
+
+        <!-- Commitments -->
+        <div class="p-3 rounded-2xl bg-white/[0.04] border border-white/10 shadow-inner">
+          <div class="text-[10px] uppercase tracking-wider text-cyan-400 font-bold">Commitments</div>
+          <div class="text-2xl font-bold text-white mt-1">₹ 12,000</div>
+          <div class="text-[9.5px] text-white/50 mt-1">Rent &amp; EMI reserved</div>
+        </div>
+      </div>
+
+      <!-- Bottom Status -->
+      <div class="flex items-center justify-between mt-3.5 pt-2.5 border-t border-white/10 text-[10.5px]">
+        <span class="text-white/60">Notice how background fumes softly glow through this glass plate!</span>
+        <span class="text-emerald-400 font-semibold">Refraction Active</span>
+      </div>
+    </div>
+
+    <!-- Bottom Instructions Tag -->
+    <div class="absolute bottom-3 left-4 right-4 z-30 flex items-center justify-between text-[11px] text-white/50 pointer-events-none">
+      <span>Top buttons se background style badal kar dekhein kisme glass reflection sabse clean lagta hai</span>
+      <span class="text-cyan-400 font-mono">Simulated VisionOS Plate</span>
+    </div>
+
+  </div>
+
+<script>
+  const canvas = document.getElementById('bgCanvas');
+  const ctx = canvas.getContext('2d');
+  let activePreset = 'purple';
+  let glassVisible = true;
+
+  function resize() {
+    canvas.width = canvas.parentElement.clientWidth;
+    canvas.height = canvas.parentElement.clientHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function updateBlur(val) {
+    document.documentElement.style.setProperty('--blur-amount', val + 'px');
+    document.getElementById('lblBlur').textContent = val + 'px';
+  }
+
+  function toggleGlassCard() {
+    glassVisible = !glassVisible;
+    const card = document.getElementById('sampleGlassCard');
+    const btn = document.getElementById('btnToggleGlass');
+    if (glassVisible) {
+      card.style.opacity = '1';
+      card.style.transform = 'translate(-50%, -50%) scale(1)';
+      btn.textContent = 'Glass: ON';
+      btn.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 hover:bg-cyan-500/30 transition-all';
+    } else {
+      card.style.opacity = '0';
+      card.style.transform = 'translate(-50%, -50%) scale(0.95)';
+      btn.textContent = 'Glass: OFF';
+      btn.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/10 text-white/60 border border-white/20 hover:bg-white/20 transition-all';
+    }
+  }
+
+  function setPreset(preset, btn) {
+    activePreset = preset;
+    document.querySelectorAll('.bg-btn').forEach(b => {
+      b.className = 'bg-btn px-3 py-1 rounded-full text-[11px] font-medium text-white/60 hover:text-white transition-all';
+    });
+    btn.className = 'bg-btn px-3 py-1 rounded-full text-[11px] font-semibold text-white bg-white/20 transition-all';
+  }
+
+  // 3D Volumetric Fume Dunes Parameters (Designed for Glass Refraction)
+  let t = 0;
+
+  // Floating mist orbs to create the billowing volumetric vapor look
+  const mistClouds = [];
+  for (let i = 0; i < 16; i++) {
+    mistClouds.push({
+      x: Math.random() * 1200,
+      y: 120 + Math.random() * 240,
+      r: 100 + Math.random() * 160,
+      vx: 0.2 + Math.random() * 0.3,
+      vy: (Math.random() - 0.5) * 0.15,
+      alpha: 0.12 + Math.random() * 0.18,
+      phase: Math.random() * Math.PI * 2
+    });
+  }
+
+  function render() {
+    const w = canvas.width;
+    const h = canvas.height;
+    t += 1;
+
+    // 1. Deep Space Base
+    let baseDark = '#040308';
+    let radCenter = 'rgba(35, 14, 55, 0.6)';
+    if (activePreset === 'aurora') {
+      baseDark = '#02050b';
+      radCenter = 'rgba(10, 40, 60, 0.55)';
+    } else if (activePreset === 'cosmic') {
+      baseDark = '#030206';
+      radCenter = 'rgba(25, 20, 50, 0.5)';
+    }
+
+    const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.5, 40, w * 0.5, h * 0.5, Math.max(w, h));
+    bgGrad.addColorStop(0, radCenter);
+    bgGrad.addColorStop(0.6, 'rgba(8, 5, 16, 0.85)');
+    bgGrad.addColorStop(1, baseDark);
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    // 2. Billowing 3D Volumetric Mist Clouds
+    mistClouds.forEach((m, idx) => {
+      m.x += m.vx;
+      m.y += m.vy + Math.sin(t * 0.01 + m.phase) * 0.2;
+      if (m.x - m.r > w) m.x = -m.r;
+      if (m.x + m.r < 0) m.x = w + m.r;
+
+      ctx.save();
+      const mGrad = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.r);
+      if (activePreset === 'purple') {
+        const isBlueFume = idx % 2 === 0;
+        if (isBlueFume) {
+          mGrad.addColorStop(0, `rgba(56, 189, 248, ${m.alpha * 0.7})`);
+          mGrad.addColorStop(0.5, `rgba(37, 99, 235, ${m.alpha * 0.3})`);
+          mGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        } else {
+          mGrad.addColorStop(0, `rgba(168, 85, 247, ${m.alpha * 0.8})`);
+          mGrad.addColorStop(0.5, `rgba(109, 40, 217, ${m.alpha * 0.35})`);
+          mGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        }
+      } else if (activePreset === 'aurora') {
+        mGrad.addColorStop(0, `rgba(45, 212, 191, ${m.alpha * 0.6})`);
+        mGrad.addColorStop(0.5, `rgba(6, 182, 212, ${m.alpha * 0.3})`);
+        mGrad.addColorStop(1, 'rgba(0,0,0,0)');
+      } else {
+        mGrad.addColorStop(0, `rgba(192, 132, 252, ${m.alpha * 0.6})`);
+        mGrad.addColorStop(0.5, `rgba(99, 102, 241, ${m.alpha * 0.3})`);
+        mGrad.addColorStop(1, 'rgba(0,0,0,0)');
+      }
+      ctx.fillStyle = mGrad;
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    // 3. Multi-layer Organic Silk Wave Ridges (Matching UXDA screenshot)
+    const layers = [
+      { yRatio: 0.56, amp: 65, freq: 0.0018, speed: 0.007, thick: 130 },
+      { yRatio: 0.48, amp: 50, freq: 0.0024, speed: 0.010, thick: 110 },
+      { yRatio: 0.62, amp: 75, freq: 0.0014, speed: 0.005, thick: 160 },
+      { yRatio: 0.42, amp: 38, freq: 0.0028, speed: 0.012, thick: 90 }
+    ];
+
+    layers.forEach((l, idx) => {
+      ctx.save();
+      const midY = h * l.yRatio;
+      const step = 6;
+      const points = [];
+
+      for (let x = 0; x <= w + step; x += step) {
+        const a1 = x * l.freq + t * l.speed + idx;
+        const a2 = x * (l.freq * 0.6) - t * (l.speed * 0.7) + (idx * 1.8);
+        const a3 = x * (l.freq * 1.5) + t * (l.speed * 0.4);
+        const y = midY + Math.sin(a1) * (l.amp * 0.6) + Math.cos(a2) * (l.amp * 0.35) + Math.sin(a3) * (l.amp * 0.12);
+        points.push({ x, y });
+      }
+
+      // Fill body of wave
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, points[0].y);
+      for (let i = 1; i < points.length; i++) {
+        ctx.lineTo(points[i].x, points[i].y);
+      }
+      for (let i = points.length - 1; i >= 0; i--) {
+        const botY = points[i].y + l.thick + Math.sin(points[i].x * 0.0025 + t * 0.005) * 20;
+        ctx.lineTo(points[i].x, botY);
+      }
+      ctx.closePath();
+
+      const waveGrad = ctx.createLinearGradient(0, midY - l.amp, 0, midY + l.thick + 40);
+      if (activePreset === 'purple') {
+        const isCyanCrest = idx % 2 === 0;
+        if (isCyanCrest) {
+          waveGrad.addColorStop(0, 'rgba(56, 189, 248, 0.45)');
+          waveGrad.addColorStop(0.3, 'rgba(37, 99, 235, 0.25)');
+          waveGrad.addColorStop(0.7, 'rgba(124, 58, 237, 0.15)');
+          waveGrad.addColorStop(1, 'rgba(5, 2, 15, 0)');
+        } else {
+          waveGrad.addColorStop(0, 'rgba(217, 70, 239, 0.45)');
+          waveGrad.addColorStop(0.35, 'rgba(147, 51, 234, 0.25)');
+          waveGrad.addColorStop(0.8, 'rgba(67, 24, 130, 0.1)');
+          waveGrad.addColorStop(1, 'rgba(5, 2, 15, 0)');
+        }
+      } else if (activePreset === 'aurora') {
+        waveGrad.addColorStop(0, 'rgba(45, 212, 191, 0.45)');
+        waveGrad.addColorStop(0.4, 'rgba(14, 116, 144, 0.25)');
+        waveGrad.addColorStop(1, 'rgba(2, 6, 20, 0)');
+      } else {
+        waveGrad.addColorStop(0, 'rgba(167, 139, 250, 0.4)');
+        waveGrad.addColorStop(0.4, 'rgba(99, 102, 241, 0.2)');
+        waveGrad.addColorStop(1, 'rgba(3, 2, 10, 0)');
+      }
+      ctx.fillStyle = waveGrad;
+      ctx.fill();
+
+      // Glowing Neon Crest Line
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, points[0].y);
+      for (let i = 1; i < points.length; i++) {
+        ctx.lineTo(points[i].x, points[i].y);
+      }
+      
+      let strokeCol = 'rgba(56, 189, 248, 0.9)';
+      if (activePreset === 'purple') {
+        strokeCol = idx % 2 === 0 ? 'rgba(56, 189, 248, 0.95)' : 'rgba(216, 180, 254, 0.9)';
+      } else if (activePreset === 'aurora') {
+        strokeCol = 'rgba(94, 234, 212, 0.95)';
+      } else {
+        strokeCol = 'rgba(192, 132, 252, 0.9)';
+      }
+      ctx.strokeStyle = strokeCol;
+      ctx.lineWidth = 2.2;
+      ctx.shadowColor = strokeCol;
+      ctx.shadowBlur = 22;
+      ctx.stroke();
+
+      ctx.restore();
+    });
+
+    requestAnimationFrame(render);
+  }
+
+  render();
+</script>
+</body>
+</html>

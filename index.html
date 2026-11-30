@@ -1,0 +1,4176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Finaura Spatial Banking — Apple Vision Pro UX Design</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    /* Ultra-smooth crystal-clear optical plate glass variables */
+    --plate-glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.02) 25%, rgba(16, 20, 36, 0.35) 60%, rgba(10, 13, 22, 0.50) 100%);
+    --plate-glass-rim: rgba(255, 255, 255, 0.42);
+    --card-surface: rgba(255, 255, 255, 0.05);
+    --card-surface-hover: rgba(255, 255, 255, 0.12);
+    --card-border: rgba(255, 255, 255, 0.18);
+    --text-primary: #ffffff;
+    --text-secondary: rgba(255, 255, 255, 0.70);
+    --text-tertiary: rgba(255, 255, 255, 0.45);
+    --blue-selected: linear-gradient(135deg, #2b6bf3 0%, #1a52db 100%);
+    --amber-accent: #f97316;
+    --cyan-accent: #38bdf8;
+    --emerald-accent: #10b981;
+
+    /* Customizer theme variables (overridden by JS) */
+    --theme-accent: #f97316;
+    --theme-accent-glow: rgba(249, 115, 22, 0.35);
+    --theme-accent-muted: rgba(249, 115, 22, 0.15);
+    --theme-bg-body: #06070a;
+    --theme-glass-blur: 48px;
+    --theme-radius: 36px;
+    --theme-card-radius: 18px;
+  }
+
+  /* =========================================================
+     LIVE CUSTOMIZER PANEL (Floating, draggable)
+     ========================================================= */
+  #customizer-panel {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 9999;
+    width: 260px;
+    background: rgba(14, 16, 24, 0.88);
+    backdrop-filter: blur(32px) saturate(180%);
+    -webkit-backdrop-filter: blur(32px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 20px;
+    padding: 14px 16px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.75), inset 0 1px 0 rgba(255,255,255,0.15);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+    color: #fff;
+    display: none;
+    animation: fadeInView 0.25s ease forwards;
+  }
+
+  #customizer-panel.open { display: block; }
+
+  .cust-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .cust-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--theme-accent);
+    text-transform: uppercase;
+  }
+
+  .cust-close {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.08);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 11px;
+    color: rgba(255,255,255,0.6);
+    border: none;
+  }
+
+  .cust-section {
+    margin-bottom: 12px;
+  }
+
+  .cust-label {
+    font-size: 9.5px;
+    color: rgba(255,255,255,0.5);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+
+  .cust-swatch-row {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .cust-swatch {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.15s;
+  }
+
+  .cust-swatch:hover, .cust-swatch.active {
+    border-color: rgba(255,255,255,0.7);
+    transform: scale(1.15);
+  }
+
+  .cust-slider-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .cust-slider {
+    flex: 1;
+    accent-color: var(--theme-accent);
+    cursor: pointer;
+  }
+
+  .cust-slider-val {
+    font-size: 10px;
+    color: rgba(255,255,255,0.65);
+    min-width: 28px;
+    text-align: right;
+  }
+
+  .cust-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .cust-toggle-label {
+    font-size: 10.5px;
+    color: rgba(255,255,255,0.75);
+  }
+
+  .cust-toggle {
+    width: 32px; height: 18px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.18);
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .cust-toggle.on {
+    background: var(--theme-accent);
+    border-color: transparent;
+  }
+
+  .cust-toggle::after {
+    content: '';
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: #fff;
+    transition: left 0.2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  }
+
+  .cust-toggle.on::after { left: 16px; }
+
+  .cust-theme-btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .cust-theme-btn {
+    padding: 7px 6px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.05);
+    color: rgba(255,255,255,0.75);
+    font-size: 10px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+
+  .cust-theme-btn:hover, .cust-theme-btn.active {
+    background: var(--theme-accent-muted);
+    border-color: var(--theme-accent);
+    color: #fff;
+  }
+
+  .cust-reset-btn {
+    width: 100%;
+    padding: 7px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.05);
+    color: rgba(255,255,255,0.6);
+    font-size: 10px;
+    cursor: pointer;
+    margin-top: 4px;
+    transition: background 0.15s;
+  }
+
+  .cust-reset-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+
+  /* Floating Customizer Toggle Button */
+  #cust-fab {
+    position: fixed;
+    bottom: 56px;
+    right: 24px;
+    z-index: 9998;
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: var(--theme-accent);
+    border: none;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 6px 20px var(--theme-accent-glow), 0 2px 8px rgba(0,0,0,0.5);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    color: #fff;
+    font-size: 18px;
+  }
+
+  #cust-fab:hover {
+    transform: scale(1.1) rotate(15deg);
+    box-shadow: 0 8px 28px var(--theme-accent-glow);
+  }
+
+  /* =========================================================
+     AARAV HOME VIEW — User's Custom Dashboard Design
+     ========================================================= */
+  .aarav-home-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 14px;
+    height: 100%;
+  }
+
+  /* Safe-to-Spend Hero Card */
+  .sts-hero-card {
+    background: linear-gradient(135deg, #1a0d04 0%, #2d1505 40%, #1c1008 100%);
+    border: 1px solid rgba(249, 115, 22, 0.25);
+    border-radius: 20px;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 190px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .sts-hero-card::before {
+    content: '';
+    position: absolute;
+    top: -30px; left: -30px;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(249,115,22,0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .sts-fixed-var-pill {
+    display: inline-flex;
+    gap: 10px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 9.5px;
+    color: rgba(255,255,255,0.65);
+    width: fit-content;
+  }
+
+  .sts-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--theme-accent);
+    text-transform: uppercase;
+    margin-top: 10px;
+  }
+
+  .sts-amount {
+    font-size: 36px;
+    font-weight: 700;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    margin-top: 4px;
+  }
+
+  .sts-formula {
+    font-size: 9px;
+    color: rgba(255,255,255,0.45);
+    line-height: 1.4;
+    margin-top: 4px;
+  }
+
+  .sts-category-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .sts-cat-pill {
+    font-size: 8.5px;
+    color: rgba(255,255,255,0.5);
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.04);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .sts-cat-pill:hover {
+    color: #fff;
+    border-color: var(--theme-accent);
+    background: var(--theme-accent-muted);
+  }
+
+  .sts-cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--theme-accent);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 9px 20px;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    width: fit-content;
+    margin-top: 14px;
+    transition: all 0.2s;
+    box-shadow: 0 4px 16px var(--theme-accent-glow);
+  }
+
+  .sts-cta-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 24px var(--theme-accent-glow);
+  }
+
+  /* Hi Aarav Panel */
+  .hi-aarav-panel {
+    background: linear-gradient(145deg, rgba(20,22,34,0.85) 0%, rgba(12,14,22,0.92) 100%);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 20px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .aarav-greeting-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  .aarav-name {
+    font-size: 17px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .aarav-status {
+    font-size: 9px;
+    color: rgba(255,255,255,0.5);
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .status-dot-orange {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--theme-accent);
+    box-shadow: 0 0 6px var(--theme-accent);
+    flex-shrink: 0;
+  }
+
+  .aarav-avatar-btn {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.18);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    color: rgba(255,255,255,0.7);
+    flex-shrink: 0;
+  }
+
+  /* Laptop X-Ray alert card */
+  .xray-alert-card {
+    background: linear-gradient(135deg, rgba(249,115,22,0.18) 0%, rgba(234,88,12,0.08) 100%);
+    border: 1px solid rgba(249,115,22,0.35);
+    border-radius: 14px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .xray-alert-card:hover {
+    border-color: rgba(249,115,22,0.6);
+    background: rgba(249,115,22,0.22);
+  }
+
+  .xray-alert-title {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .xray-alert-sub {
+    font-size: 9px;
+    color: rgba(255,255,255,0.55);
+    margin-top: 2px;
+  }
+
+  .xray-now-btn {
+    background: var(--theme-accent);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* Monthly Review 2x2 tiles */
+  .monthly-review-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .view-all-link {
+    font-size: 9.5px;
+    color: var(--theme-accent);
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .monthly-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .monthly-tile {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 14px;
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .monthly-tile-icon {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+  }
+
+  .monthly-tile-amt {
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .monthly-tile-label {
+    font-size: 9px;
+    color: rgba(255,255,255,0.5);
+  }
+
+  /* Upcoming Commitments Card */
+  .commitments-card {
+    background: linear-gradient(145deg, rgba(20,22,34,0.9) 0%, rgba(12,14,22,0.95) 100%);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .commitment-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .commitment-row:last-child { border-bottom: none; }
+
+  .commit-date {
+    font-size: 9px;
+    color: rgba(255,255,255,0.5);
+    min-width: 32px;
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  .commit-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--theme-accent);
+    flex-shrink: 0;
+    box-shadow: 0 0 5px var(--theme-accent-glow);
+  }
+
+  .commit-info { flex: 1; }
+
+  .commit-name {
+    font-size: 11px;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .commit-sub {
+    font-size: 8.5px;
+    color: rgba(255,255,255,0.45);
+    margin-top: 1px;
+  }
+
+  .commit-amount {
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .commit-tag {
+    font-size: 8px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid;
+    white-space: nowrap;
+    margin-left: 4px;
+  }
+
+  .tag-rent { color: #f97316; border-color: rgba(249,115,22,0.5); background: rgba(249,115,22,0.12); }
+  .tag-emi { color: #38bdf8; border-color: rgba(56,189,248,0.5); background: rgba(56,189,248,0.12); }
+  .tag-sub { color: #a78bfa; border-color: rgba(167,139,250,0.5); background: rgba(167,139,250,0.12); }
+
+  /* Ongoing Goals Card */
+  .goals-card {
+    background: linear-gradient(145deg, rgba(20,22,34,0.9) 0%, rgba(12,14,22,0.95) 100%);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .goal-row {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .goal-row-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .goal-name {
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .goal-status-at-risk { color: #f97316; font-size: 9px; font-weight: 600; }
+  .goal-status-on-track { color: #10b981; font-size: 9px; font-weight: 600; }
+
+  .goal-sub {
+    font-size: 9px;
+    color: rgba(255,255,255,0.45);
+    margin-top: 1px;
+  }
+
+  .goal-progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .goal-progress-bar {
+    flex: 1;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.1);
+    overflow: hidden;
+  }
+
+  .goal-progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--theme-accent);
+    transition: width 0.6s ease;
+  }
+
+  .goal-progress-pct {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.7);
+    min-width: 28px;
+    text-align: right;
+  }
+
+  .goal-icon-wrap {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.07);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: #06070a;
+    color: #f1f5f9;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+    padding: 24px 16px 40px 16px;
+    position: relative;
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* =========================================================
+     ROOM BACKDROP: Realistic Warm Living Room & Fireplace
+     ========================================================= */
+  .room-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: 
+      radial-gradient(ellipse 70% 45% at 50% 100%, rgba(249, 115, 22, 0.28) 0%, transparent 60%),
+      radial-gradient(circle at 10% 45%, rgba(70, 48, 28, 0.75) 0%, transparent 45%),
+      radial-gradient(circle at 90% 40%, rgba(30, 42, 60, 0.6) 0%, transparent 45%),
+      url('images/room-bg.jpg') center/cover no-repeat,
+      linear-gradient(180deg, #090a10 0%, #050608 60%, #020305 100%);
+    background-blend-mode: screen, screen, screen, normal, normal;
+  }
+
+  /* Vertical wood pillars for room depth */
+  .wood-wall-left {
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    width: 260px;
+    background: repeating-linear-gradient(90deg, 
+      rgba(45, 30, 18, 0.72) 0px, 
+      rgba(45, 30, 18, 0.72) 26px, 
+      rgba(15, 10, 6, 0.95) 26px, 
+      rgba(15, 10, 6, 0.95) 34px
+    );
+    opacity: 0.55;
+    mask-image: linear-gradient(90deg, black 40%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, black 40%, transparent);
+  }
+
+  .wood-wall-right {
+    position: fixed;
+    top: 0; right: 0; bottom: 0;
+    width: 240px;
+    background: repeating-linear-gradient(90deg, 
+      rgba(40, 26, 16, 0.68) 0px, 
+      rgba(40, 26, 16, 0.68) 22px, 
+      rgba(14, 9, 6, 0.95) 22px, 
+      rgba(14, 9, 6, 0.95) 30px
+    );
+    opacity: 0.5;
+    mask-image: linear-gradient(270deg, black 40%, transparent);
+    -webkit-mask-image: linear-gradient(270deg, black 40%, transparent);
+  }
+
+  .fireplace-glow {
+    position: fixed;
+    bottom: -60px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 960px;
+    height: 340px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(251, 146, 60, 0.32) 0%, rgba(234, 88, 12, 0.12) 45%, transparent 70%);
+    filter: blur(55px);
+    animation: firePulse 5s ease-in-out infinite alternate;
+  }
+
+  @keyframes firePulse {
+    0% { opacity: 0.75; transform: translateX(-50%) scale(0.97); }
+    100% { opacity: 1; transform: translateX(-50%) scale(1.04); }
+  }
+
+  /* =========================================================
+     TOP FLOATING PILL NAVBAR (Separate Floating Capsule)
+     ========================================================= */
+  .top-floating-navbar {
+    position: relative;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 980px;
+    margin-bottom: 14px;
+    background: rgba(28, 32, 46, 0.52);
+    backdrop-filter: blur(48px) saturate(210%) brightness(112%);
+    -webkit-backdrop-filter: blur(48px) saturate(210%) brightness(112%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+    padding: 7px 18px;
+    box-shadow: 
+      0 18px 45px rgba(0, 0, 0, 0.65),
+      inset 0 1.5px 1.5px rgba(255, 255, 255, 0.35),
+      inset 0 -1px 1.5px rgba(0, 0, 0, 0.4);
+    transition: max-width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  body.panoramic-mode .top-floating-navbar {
+    max-width: 1480px;
+  }
+
+  .nav-brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: rgba(255, 255, 255, 0.95);
+    cursor: pointer;
+  }
+
+  .nav-brand-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--amber-accent);
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.9);
+    animation: amberPulse 2s ease-in-out infinite alternate;
+  }
+
+  @keyframes amberPulse {
+    0% { transform: scale(0.9); opacity: 0.8; }
+    100% { transform: scale(1.15); opacity: 1; }
+  }
+
+  .nav-search-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    padding: 5px 16px;
+    width: 250px;
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 12px;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+  }
+
+  .nav-search-pill input {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #ffffff;
+    font-size: 12px;
+    width: 100%;
+  }
+
+  .nav-controls-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  /* View Mode Switcher Button (Focus vs 3-Window Panoramic) */
+  .mode-switch-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.85);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .mode-switch-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  }
+
+  .currency-toggle-btn {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--amber-accent);
+    cursor: pointer;
+  }
+
+  .nav-balance-text {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .nav-avatar-img {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid rgba(255, 255, 255, 0.45);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    cursor: pointer;
+  }
+
+  .nav-pill-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.7);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .nav-pill-icon:hover {
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+  }
+
+  /* =========================================================
+     STAGE LAYOUT (Side Capsule + Windows)
+     ========================================================= */
+  .spatial-stage-wrapper {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 16px;
+    width: 100%;
+    max-width: 1420px;
+    perspective: 1800px;
+    transition: max-width 0.4s ease;
+  }
+
+  body.panoramic-mode .spatial-stage-wrapper {
+    max-width: 1640px;
+    gap: 20px;
+  }
+
+  /* ---------------------------------------------------------
+     FAR LEFT: Floating Pill Capsule (VisionOS navigation dock)
+     --------------------------------------------------------- */
+  .side-dock-capsule {
+    margin-top: 140px;
+    background: rgba(28, 32, 46, 0.52);
+    backdrop-filter: blur(48px) saturate(210%);
+    -webkit-backdrop-filter: blur(48px) saturate(210%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 40px;
+    padding: 10px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 
+      0 20px 45px rgba(0, 0, 0, 0.65),
+      inset 0 1.5px 1.5px rgba(255, 255, 255, 0.35),
+      inset 0 -1px 1.5px rgba(0, 0, 0, 0.4);
+    flex-shrink: 0;
+  }
+
+  .dock-icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.55);
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+  }
+
+  .dock-icon-btn:hover, .dock-icon-btn.active {
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+
+  .dock-icon-btn.active::after {
+    content: '';
+    position: absolute;
+    right: -2px;
+    width: 4px;
+    height: 12px;
+    border-radius: 2px;
+    background: var(--amber-accent);
+    box-shadow: 0 0 8px rgba(245, 158, 11, 0.8);
+  }
+
+  /* ---------------------------------------------------------
+     LEFT SPATIAL WINDOW (In Panoramic Mode: Checkup & Ledger)
+     --------------------------------------------------------- */
+  .left-spatial-window {
+    display: none;
+    width: 420px;
+    flex-shrink: 0;
+    background: var(--plate-glass-bg);
+    backdrop-filter: blur(52px) saturate(210%) brightness(112%);
+    -webkit-backdrop-filter: blur(52px) saturate(210%) brightness(112%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 36px;
+    box-shadow: 
+      0 35px 85px -15px rgba(0, 0, 0, 0.8),
+      inset 0 1.5px 2px rgba(255, 255, 255, 0.4),
+      inset 0 -1.5px 2px rgba(0, 0, 0, 0.35);
+    padding: 16px 18px 20px 18px;
+    transform: rotateY(12deg);
+    transform-origin: right center;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    min-height: 520px;
+  }
+
+  body.panoramic-mode .left-spatial-window {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Financial checkup 6M chart */
+  .checkup-chart-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .bar-chart-strip {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    height: 110px;
+    padding: 0 4px 6px 4px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    margin-bottom: 8px;
+  }
+
+  .bar-group {
+    display: flex;
+    align-items: flex-end;
+    gap: 2.5px;
+    height: 100%;
+  }
+
+  .chart-bar-single {
+    width: 7px;
+    border-radius: 3px 3px 0 0;
+    transition: height 0.3s;
+  }
+
+  .chart-month-lbl {
+    font-size: 8px;
+    color: var(--text-secondary);
+    text-align: center;
+    margin-top: 4px;
+  }
+
+  /* Hollow rotating Donut Chart ("hollow ghumane wale animation") */
+  .hollow-donut-wrap {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--card-surface);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    padding: 12px 14px;
+    margin-top: 4px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hollow-donut-circle {
+    position: relative;
+    width: 86px;
+    height: 86px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hollow-rotating-orbit {
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    border: 1.5px dashed rgba(56, 189, 248, 0.45);
+    animation: hollowOrbit 14s linear infinite;
+  }
+
+  @keyframes hollowOrbit {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .donut-svg {
+    width: 86px;
+    height: 86px;
+    transform: rotate(-90deg);
+  }
+
+  /* ---------------------------------------------------------
+     CENTER: Main Spatial Plate Glass Window
+     --------------------------------------------------------- */
+  .main-spatial-window {
+    flex: 1;
+    max-width: 980px;
+    background: var(--plate-glass-bg);
+    backdrop-filter: blur(48px) saturate(220%) brightness(115%);
+    -webkit-backdrop-filter: blur(48px) saturate(220%) brightness(115%);
+    border: 1px solid var(--plate-glass-rim);
+    border-radius: 36px;
+    box-shadow: 
+      0 40px 100px -20px rgba(0, 0, 0, 0.85),
+      inset 0 1.5px 2px rgba(255, 255, 255, 0.55),
+      inset 0 -1px 2px rgba(255, 255, 255, 0.1),
+      0 0 45px rgba(255, 255, 255, 0.05);
+    padding: 18px 20px 24px 20px;
+    position: relative;
+    min-height: 520px;
+    cursor: grab;
+    user-select: none;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .main-spatial-window:active {
+    cursor: grabbing;
+  }
+
+  /* 3D Holo Stack Carousel Styles */
+  .holo-deck-stage {
+    position: relative;
+    perspective: 1400px;
+    perspective-origin: center center;
+    width: 100%;
+  }
+
+  .view-container {
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s ease, filter 0.45s ease, box-shadow 0.45s ease;
+    transform-style: preserve-3d;
+  }
+
+  /* Holo Aura Glow on swipe */
+  .swipe-holo-aura {
+    box-shadow: 
+      0 0 50px -10px rgba(168, 85, 247, 0.45),
+      0 0 30px -5px rgba(56, 189, 248, 0.35),
+      inset 0 0 25px rgba(168, 85, 247, 0.15) !important;
+    border-color: rgba(192, 132, 252, 0.55) !important;
+  }
+
+  /* Floating Swipe Navigation Bar */
+  .swipe-control-pill {
+    position: absolute;
+    bottom: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(10, 13, 24, 0.85);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 20px rgba(168, 85, 247, 0.25);
+  }
+
+  .swipe-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.2s;
+  }
+  .swipe-btn:hover {
+    background: rgba(255, 255, 255, 0.25);
+    border-color: #fff;
+    transform: scale(1.1);
+  }
+  .swipe-indicator-dots {
+    display: flex;
+    gap: 5px;
+  }
+  .swipe-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.25);
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+  .swipe-dot.active {
+    width: 18px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #38bdf8, #a855f7);
+    box-shadow: 0 0 10px #a855f7;
+  }
+
+  /* Liquid sheen reflection sweep */
+  .main-spatial-window::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 120px;
+    border-radius: 36px 36px 0 0;
+    background: radial-gradient(ellipse 90% 100% at 50% 0%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.02) 60%, transparent 100%);
+    pointer-events: none;
+  }
+
+  /* Two Column Interior: Left Gauges + Right Content */
+  .window-inner-grid {
+    display: grid;
+    grid-template-columns: 142px 1fr;
+    gap: 16px;
+  }
+
+  /* Left Gauge Column */
+  .gauge-strip {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-right: 1px solid rgba(255, 255, 255, 0.09);
+    padding-right: 14px;
+  }
+
+  .gauge-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 4px 0;
+  }
+
+  .gauge-circle-wrap {
+    position: relative;
+    width: 82px;
+    height: 82px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .gauge-svg {
+    width: 82px;
+    height: 82px;
+    transform: rotate(-90deg);
+  }
+
+  .gauge-bg-arc {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.08);
+    stroke-width: 4.5;
+  }
+
+  .gauge-fill-arc {
+    fill: none;
+    stroke-width: 5;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 1s ease;
+  }
+
+  /* Hollow rotating indicator around gauges */
+  .gauge-hollow-spin {
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    border: 1px dotted rgba(255, 255, 255, 0.2);
+    animation: hollowOrbit 18s linear infinite;
+  }
+
+  .gauge-value-text {
+    position: absolute;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: #ffffff;
+    line-height: 1.15;
+  }
+
+  .gauge-title {
+    margin-top: 4px;
+    font-size: 9.5px;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  /* Main Flow Area */
+  .main-content-flow {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  /* Sub Navigation Tabs */
+  .sub-nav-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .pill-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pill-tab {
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .pill-tab.active {
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    font-weight: 600;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25);
+  }
+
+  .pill-add-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.7);
+    cursor: pointer;
+    font-size: 13px;
+    transition: background 0.15s;
+  }
+
+  .pill-add-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+  }
+
+  /* Accounts 3-card grid */
+  .accounts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 9px;
+  }
+
+  .account-box {
+    background: var(--card-surface);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    transition: all 0.2s;
+  }
+
+  .account-box:hover {
+    background: var(--card-surface-hover);
+    border-color: rgba(255, 255, 255, 0.16);
+  }
+
+  .account-info {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .ac-icon-wrap {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 13px;
+  }
+
+  .ac-amount {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ac-label {
+    font-size: 9px;
+    color: var(--text-secondary);
+    margin-top: 1px;
+  }
+
+  /* Highlights 3-card grid */
+  .highlights-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1.35fr 1fr;
+    gap: 9px;
+  }
+
+  .highlight-card {
+    background: var(--card-surface);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    padding: 11px 13px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    transition: all 0.2s;
+  }
+
+  .highlight-card:hover {
+    background: var(--card-surface-hover);
+    border-color: rgba(255, 255, 255, 0.16);
+  }
+
+  .card-h-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: #ffffff;
+    margin-bottom: 7px;
+  }
+
+  .hl-stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    text-align: center;
+    margin-top: 4px;
+  }
+
+  .hl-stat-num {
+    font-size: 18px;
+    font-weight: 600;
+    color: #38bdf8;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+  }
+
+  .hl-stat-lbl {
+    font-size: 8.5px;
+    color: var(--text-secondary);
+    margin-top: 1px;
+  }
+
+  .trip-body {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .trip-text {
+    font-size: 9.5px;
+    color: var(--text-secondary);
+    line-height: 1.35;
+    max-width: 140px;
+  }
+
+  .trip-statue-img {
+    height: 72px;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6));
+    margin-bottom: -11px;
+    margin-right: -4px;
+  }
+
+  .dog-shelter-img {
+    height: 52px;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6));
+    margin-top: 4px;
+  }
+
+  /* Transactions 4-card grid */
+  .tx-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 9px;
+  }
+
+  .tx-card {
+    background: var(--card-surface);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    padding: 10px 11px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 112px;
+    position: relative;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    transition: all 0.2s;
+  }
+
+  .tx-card:hover {
+    background: var(--card-surface-hover);
+    border-color: rgba(255, 255, 255, 0.16);
+    transform: translateY(-1px);
+  }
+
+  .tx-top-icon {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 44px;
+  }
+
+  .tx-avatar-circle {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+  }
+
+  .tx-product-img {
+    height: 42px;
+    object-fit: contain;
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.7));
+  }
+
+  .tx-badge-percent {
+    font-size: 8px;
+    color: rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.08);
+    padding: 2px 5px;
+    border-radius: 4px;
+  }
+
+  .tx-name {
+    font-size: 11px;
+    font-weight: 600;
+    color: #ffffff;
+  }
+
+  .tx-amount {
+    font-size: 12px;
+    font-weight: 600;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+    margin-top: 1px;
+  }
+
+  .tx-meta-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 8.5px;
+    color: var(--text-secondary);
+    margin-top: 3px;
+  }
+
+  /* ---------------------------------------------------------
+     VIEW CONTAINERS (Tab View Switching)
+     --------------------------------------------------------- */
+  .view-container {
+    display: none;
+    animation: fadeInView 0.25s ease forwards;
+  }
+
+  .view-container.active {
+    display: block;
+  }
+
+  @keyframes fadeInView {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* TRANSACTIONS VIEW */
+  .tx-ledger-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 420px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .tx-ledger-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card-surface);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 8px 12px;
+    transition: background 0.15s;
+  }
+
+  .tx-ledger-item:hover {
+    background: var(--card-surface-hover);
+  }
+
+  /* DECISION X-RAY ENGINE */
+  .xray-slider-card {
+    background: var(--card-surface);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  .xray-emi-selector {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .xray-emi-pill {
+    flex: 1;
+    text-align: center;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 10.5px;
+    color: rgba(255, 255, 255, 0.7);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .xray-emi-pill.active {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: rgba(56, 189, 248, 0.45);
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  .xray-impact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .impact-tile {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 10px 12px;
+  }
+
+  /* GOALS VIEW */
+  .goals-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .goal-card {
+    background: var(--card-surface);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    padding: 14px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 180px;
+  }
+
+  /* AI ADVISOR VIEW */
+  .advisor-prompt-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .advisor-prompt-card {
+    background: var(--card-surface);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 12px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .advisor-prompt-card:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.18);
+  }
+
+  /* SETTINGS VIEW */
+  .settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  /* Bottom Floating Action Dock */
+  .bottom-dock-wrapper {
+    position: absolute;
+    bottom: -22px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    z-index: 50;
+  }
+
+  .dock-pill-bar {
+    background: rgba(28, 32, 46, 0.65);
+    backdrop-filter: blur(44px) saturate(200%);
+    -webkit-backdrop-filter: blur(44px) saturate(200%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+    padding: 4px 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 
+      0 16px 36px rgba(0, 0, 0, 0.65),
+      inset 0 1px 1px rgba(255, 255, 255, 0.3);
+  }
+
+  .dock-btn {
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+    padding: 4px 6px;
+    border-radius: 6px;
+  }
+
+  .dock-btn:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .vision-window-bar {
+    width: 88px;
+    height: 3.5px;
+    background: rgba(255, 255, 255, 0.55);
+    border-radius: 999px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  }
+
+  /* ---------------------------------------------------------
+     RIGHT: Detached Floating Plate Glass Window (AI Review)
+     --------------------------------------------------------- */
+  .right-spatial-window {
+    width: 290px;
+    flex-shrink: 0;
+    background: var(--plate-glass-bg);
+    backdrop-filter: blur(52px) saturate(210%) brightness(112%);
+    -webkit-backdrop-filter: blur(52px) saturate(210%) brightness(112%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 36px;
+    box-shadow: 
+      0 35px 85px -15px rgba(0, 0, 0, 0.8),
+      inset 0 1.5px 2px rgba(255, 255, 255, 0.4),
+      inset 0 -1.5px 2px rgba(0, 0, 0, 0.35);
+    padding: 16px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* In Panoramic mode, right window curves inward and expands to Marketplace */
+  body.panoramic-mode .right-spatial-window {
+    width: 380px;
+    transform: rotateY(-12deg);
+    transform-origin: left center;
+  }
+
+  /* Fluid Siri / AI Orb with multi-layer rotating rings */
+  .floating-orb-badge {
+    position: absolute;
+    top: -20px;
+    left: 20px;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: conic-gradient(from 180deg at 50% 50%, #ec4899 0deg, #8b5cf6 75deg, #38bdf8 150deg, #06b6d4 235deg, #ec4899 360deg);
+    box-shadow: 
+      0 0 35px rgba(168, 85, 247, 0.75),
+      0 0 65px rgba(236, 72, 153, 0.45),
+      inset 0 0 16px rgba(255, 255, 255, 0.85);
+    animation: orbSpin 8s linear infinite;
+  }
+
+  .floating-orb-badge::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 1.5px dashed rgba(255, 255, 255, 0.5);
+    animation: hollowOrbit 10s linear infinite reverse;
+  }
+
+  @keyframes orbSpin {
+    0% { transform: rotate(0deg) scale(1); filter: hue-rotate(0deg); }
+    50% { transform: rotate(180deg) scale(1.05); filter: hue-rotate(25deg); }
+    100% { transform: rotate(360deg) scale(1); filter: hue-rotate(0deg); }
+  }
+
+  .right-top-icons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 13px;
+    margin-bottom: 2px;
+  }
+
+  .review-bubble {
+    font-size: 10.5px;
+    color: rgba(255, 255, 255, 0.7);
+    line-height: 1.4;
+    padding-top: 6px;
+  }
+
+  .savings-card {
+    background: var(--card-surface);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    padding: 10px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .savings-card-title {
+    font-size: 10.5px;
+    color: rgba(255, 255, 255, 0.85);
+    line-height: 1.35;
+  }
+
+  .save-item-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 10px;
+    padding: 5px 8px;
+  }
+
+  .save-item-info {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 9.5px;
+    color: #ffffff;
+  }
+
+  .view-btn {
+    font-size: 9px;
+    color: rgba(255, 255, 255, 0.65);
+    background: rgba(255, 255, 255, 0.08);
+    border: none;
+    border-radius: 999px;
+    padding: 2px 7px;
+    cursor: pointer;
+  }
+
+  .switch-cards-btn {
+    width: 100%;
+    padding: 6px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: center;
+    margin-top: 2px;
+    transition: background 0.15s;
+  }
+
+  .switch-cards-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  .bill-card {
+    background: var(--card-surface);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    padding: 10px 11px;
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.7);
+    line-height: 1.35;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .message-input-pill {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 10.5px;
+    color: rgba(255, 255, 255, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+  }
+
+  /* Right window content when in panoramic mode (Marketplace & Opportunities) */
+  .panoramic-opportunities {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  body.panoramic-mode .panoramic-opportunities {
+    display: flex;
+  }
+
+  body.panoramic-mode .focus-assistant-content {
+    display: none;
+  }
+
+  .opp-card {
+    background: var(--card-surface);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .opp-card:hover {
+    background: var(--card-surface-hover);
+    border-color: rgba(255, 255, 255, 0.16);
+  }
+
+  .opp-img {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    object-fit: cover;
+  }
+
+  /* =========================================================
+     TWO-PANEL VIEW LAYOUT (used by X-Ray, Goals, Transactions)
+     ========================================================= */
+  .two-panel-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: 14px;
+    height: 100%;
+    min-height: 440px;
+  }
+
+  .panel-left, .panel-right {
+    background: rgba(16, 18, 28, 0.72);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 20px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Shared form elements */
+  .fn-input {
+    width: 100%;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 10px 14px;
+    color: #fff;
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .fn-input:focus { border-color: var(--theme-accent); }
+  .fn-input::placeholder { color: rgba(255,255,255,0.3); }
+
+  .fn-select {
+    width: 100%;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 10px 14px;
+    color: rgba(255,255,255,0.75);
+    font-size: 12px;
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='rgba(255,255,255,0.4)' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+  }
+  .fn-select option { background: #1a1c28; color: #fff; }
+
+  .fn-label {
+    font-size: 10px;
+    color: rgba(255,255,255,0.45);
+    margin-bottom: 5px;
+  }
+
+  .fn-field-group { display: flex; flex-direction: column; gap: 4px; }
+
+  /* Orange range slider */
+  .fn-range {
+    width: 100%;
+    accent-color: var(--theme-accent);
+    cursor: pointer;
+    height: 4px;
+  }
+
+  /* Payment mode pills */
+  .payment-pill-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .payment-pill {
+    padding: 7px 16px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.05);
+    color: rgba(255,255,255,0.65);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .payment-pill.active {
+    background: var(--theme-accent);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 4px 14px var(--theme-accent-glow);
+  }
+
+  /* Impact stat cards */
+  .impact-stat-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+
+  .impact-stat-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 12px 14px;
+  }
+
+  .impact-stat-before {
+    font-size: 10px;
+    color: rgba(255,255,255,0.35);
+    text-decoration: line-through;
+    margin-bottom: 2px;
+  }
+
+  .impact-stat-after {
+    font-size: 20px;
+    font-weight: 700;
+    color: #ef4444;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .impact-stat-after.positive { color: #10b981; }
+  .impact-stat-label { font-size: 9px; color: rgba(255,255,255,0.4); margin-top: 3px; }
+
+  /* Alternative scenario pills */
+  .alt-scenario-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+
+  .alt-scenario-pill {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 12px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .alt-scenario-pill:hover { background: rgba(255,255,255,0.08); }
+
+  .alt-scenario-name {
+    font-size: 10.5px;
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+
+  .alt-scenario-desc {
+    font-size: 9px;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.35;
+  }
+
+  .strain-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(239,68,68,0.15);
+    border: 1px solid rgba(239,68,68,0.35);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 9.5px;
+    font-weight: 600;
+    color: #fca5a5;
+  }
+
+  .confirm-cta-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--theme-accent);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 11px 20px;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    width: 100%;
+    transition: all 0.2s;
+    box-shadow: 0 4px 18px var(--theme-accent-glow);
+    margin-top: auto;
+  }
+
+  .confirm-cta-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 24px var(--theme-accent-glow); }
+
+  /* Safe-to-Spend badge (top right of X-Ray) */
+  .sts-corner-badge {
+    background: rgba(16,18,28,0.9);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    padding: 10px 16px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* Goal list items */
+  .goal-list-item {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .goal-list-item:hover, .goal-list-item.active {
+    background: rgba(249,115,22,0.1);
+    border-color: rgba(249,115,22,0.35);
+  }
+
+  .goal-list-item.active::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 10px; bottom: 10px;
+    width: 3px;
+    border-radius: 999px;
+    background: var(--theme-accent);
+  }
+
+  /* Feasibility slider section */
+  .feasibility-slider-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .feasibility-slider-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: rgba(255,255,255,0.65);
+  }
+
+  .feasibility-slider-val {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--theme-accent);
+  }
+
+  .neutral-options-box {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-top: auto;
+  }
+
+  /* Ledger transaction rows */
+  .ledger-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 14px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    transition: background 0.15s;
+    cursor: pointer;
+  }
+
+  .ledger-row:hover { background: rgba(255,255,255,0.07); }
+
+  .ledger-row-left { display: flex; flex-direction: column; gap: 2px; }
+
+  .ledger-row-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .ledger-type-pill {
+    font-size: 8.5px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid;
+  }
+  .type-income { color: #10b981; border-color: rgba(16,185,129,0.4); background: rgba(16,185,129,0.1); }
+  .type-expense { color: rgba(255,255,255,0.6); border-color: rgba(255,255,255,0.15); background: rgba(255,255,255,0.05); }
+  .type-transfer { color: #818cf8; border-color: rgba(129,140,248,0.4); background: rgba(129,140,248,0.1); }
+
+  .ledger-row-meta {
+    font-size: 9px;
+    color: rgba(255,255,255,0.4);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ledger-spike-badge {
+    font-size: 8px;
+    font-weight: 700;
+    color: #f97316;
+    background: rgba(249,115,22,0.15);
+    border: 1px solid rgba(249,115,22,0.3);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+
+  .ledger-amount {
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .ledger-amount.income { color: #10b981; }
+  .ledger-amount.expense { color: #fff; }
+
+  /* Filter tabs row */
+  .filter-tab-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .filter-tab {
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.04);
+    color: rgba(255,255,255,0.6);
+  }
+
+  .filter-tab.active {
+    background: var(--theme-accent);
+    border-color: transparent;
+    color: #fff;
+  }
+
+  /* Add transaction CTA */
+  .add-tx-btn {
+    width: 100%;
+    padding: 11px;
+    border-radius: 10px;
+    background: var(--theme-accent);
+    border: none;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 14px var(--theme-accent-glow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .add-tx-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 24px var(--theme-accent-glow); }
+
+  /* Financial Brain header strip */
+  .financial-brain-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    margin-bottom: 2px;
+  }
+
+  .brain-title {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.7);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .brain-search-pill {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 999px;
+    padding: 5px 14px;
+    width: 220px;
+    color: rgba(255,255,255,0.4);
+    font-size: 10.5px;
+  }
+
+  .brain-search-pill input {
+    background: none; border: none; outline: none;
+    color: #fff; font-size: 10.5px; width: 100%;
+  }
+
+  .brain-avatar {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--theme-accent);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .csv-import-btn {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 9.5px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.65);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .csv-import-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+</style>
+</head>
+<body>
+
+  <!-- AMBIENT LIVING ROOM & FIREPLACE BACKDROP -->
+  <div class="room-backdrop">
+    <canvas id="silk-canvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;"></canvas>
+    <div class="wood-wall-left"></div>
+    <div class="wood-wall-right"></div>
+    <div class="fireplace-glow"></div>
+  </div>
+
+  <!-- TOP FLOATING PILL NAVBAR -->
+  <div class="top-floating-navbar">
+    <div class="nav-brand-wrap" onclick="switchView('overview')">
+      <span class="brand-text-span">FINAURA</span>
+      <div class="nav-brand-dot"></div>
+    </div>
+    
+    <div class="nav-search-pill">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="text" placeholder="Search Finaura..." id="globalSearch" />
+    </div>
+
+    <div class="nav-controls-right">
+      <!-- Panoramic vs Focus Switcher Button -->
+      <div class="mode-switch-btn" id="panoramicToggleBtn" onclick="togglePanoramicMode()">
+        <span>🥽</span>
+        <span id="modeLabel">Panoramic 3D</span>
+      </div>
+
+      <div class="currency-toggle-btn" onclick="toggleCurrency()" id="currencyToggleBtn">
+        <span id="currSymbol">₹ INR</span>
+      </div>
+
+      <div class="nav-balance-text" id="topNavBalance">₹ 40,000.00</div>
+      <img src="images/user-avatar.png" class="nav-avatar-img" alt="User" onclick="switchView('settings')" />
+      <div class="nav-pill-icon" onclick="switchView('settings')" title="Settings">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- SPATIAL STAGE -->
+  <div class="spatial-stage-wrapper">
+
+  <!-- FLOATING CUSTOMIZER FAB -->
+  <button id="cust-fab" onclick="toggleCustomizer()" title="Customize Design">🎨</button>
+
+  <!-- LIVE CUSTOMIZER PANEL -->
+  <div id="customizer-panel">
+    <div class="cust-header">
+      <div class="cust-title">🎨 Customize</div>
+      <button class="cust-close" onclick="toggleCustomizer()">✕</button>
+    </div>
+
+    <!-- Accent Color -->
+    <div class="cust-section">
+      <div class="cust-label">Accent Color</div>
+      <div class="cust-swatch-row">
+        <div class="cust-swatch active" style="background:#f97316;" onclick="setAccent('#f97316','rgba(249,115,22,0.35)','rgba(249,115,22,0.15)',this)" title="Amber Orange"></div>
+        <div class="cust-swatch" style="background:#38bdf8;" onclick="setAccent('#38bdf8','rgba(56,189,248,0.35)','rgba(56,189,248,0.15)',this)" title="Sky Cyan"></div>
+        <div class="cust-swatch" style="background:#10b981;" onclick="setAccent('#10b981','rgba(16,185,129,0.35)','rgba(16,185,129,0.15)',this)" title="Emerald"></div>
+        <div class="cust-swatch" style="background:#a78bfa;" onclick="setAccent('#a78bfa','rgba(167,139,250,0.35)','rgba(167,139,250,0.15)',this)" title="Violet"></div>
+        <div class="cust-swatch" style="background:#f43f5e;" onclick="setAccent('#f43f5e','rgba(244,63,94,0.35)','rgba(244,63,94,0.15)',this)" title="Rose"></div>
+        <div class="cust-swatch" style="background:#facc15;" onclick="setAccent('#facc15','rgba(250,204,21,0.35)','rgba(250,204,21,0.15)',this)" title="Gold"></div>
+        <input type="color" value="#f97316" title="Pick custom color"
+          style="width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,0.3);cursor:pointer;padding:0;overflow:hidden;background:none;"
+          oninput="setAccent(this.value,'rgba(0,0,0,0.3)','rgba(0,0,0,0.12)',null)" />
+      </div>
+    </div>
+
+    <!-- Glass Blur -->
+    <div class="cust-section">
+      <div class="cust-label">Glass Blur</div>
+      <div class="cust-slider-row">
+        <input type="range" class="cust-slider" min="10" max="80" value="52" id="blurSlider"
+          oninput="setBlur(this.value)" />
+        <div class="cust-slider-val" id="blurVal">52px</div>
+      </div>
+    </div>
+
+    <!-- Card Roundness -->
+    <div class="cust-section">
+      <div class="cust-label">Card Roundness</div>
+      <div class="cust-slider-row">
+        <input type="range" class="cust-slider" min="8" max="40" value="18" id="radiusSlider"
+          oninput="setRadius(this.value)" />
+        <div class="cust-slider-val" id="radiusVal">18px</div>
+      </div>
+    </div>
+
+    <!-- Background Warmth -->
+    <div class="cust-section">
+      <div class="cust-label">Background Theme</div>
+      <div class="cust-theme-btn-row">
+        <div class="cust-theme-btn active" onclick="setBg('purple',this)">🟣 Purple Silk Wave</div>
+        <div class="cust-theme-btn" onclick="setBg('warm',this)">🔥 Warm Wood</div>
+        <div class="cust-theme-btn" onclick="setBg('dark',this)">🌑 Deep Dark</div>
+        <div class="cust-theme-btn" onclick="setBg('navy',this)">🌊 Deep Navy</div>
+        <div class="cust-theme-btn" onclick="setBg('amoled',this)">⬛ Pure AMOLED</div>
+      </div>
+    </div>
+
+    <!-- Toggles -->
+    <div class="cust-section">
+      <div class="cust-toggle-row">
+        <span class="cust-toggle-label">🌀 Hollow Orbit Animations</span>
+        <div class="cust-toggle on" id="toggleOrbits" onclick="toggleOrbits(this)"></div>
+      </div>
+      <div class="cust-toggle-row">
+        <span class="cust-toggle-label">🔥 Fireplace Glow</span>
+        <div class="cust-toggle on" id="toggleFire" onclick="toggleFire(this)"></div>
+      </div>
+      <div class="cust-toggle-row">
+        <span class="cust-toggle-label">✨ Glass Sheen Effect</span>
+        <div class="cust-toggle on" id="toggleSheen" onclick="toggleSheen(this)"></div>
+      </div>
+    </div>
+
+    <!-- Brand Name -->
+    <div class="cust-section">
+      <div class="cust-label">Brand Name</div>
+      <input type="text" value="FINAURA" id="brandNameInput"
+        oninput="document.querySelectorAll('.brand-text-span').forEach(el=>el.textContent=this.value)"
+        style="width:100%;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.14);border-radius:8px;padding:6px 10px;color:#fff;font-size:11px;font-weight:700;letter-spacing:0.1em;outline:none;" />
+    </div>
+
+    <button class="cust-reset-btn" onclick="resetCustomizer()">↺ Reset to Default</button>
+  </div>
+
+    <!-- FAR LEFT: Vertical Floating Side Dock (Navigation between Finaura Segments) -->
+    <div class="side-dock-capsule">
+      <!-- Home (Aarav Dashboard) icon -->
+      <div class="dock-icon-btn active" onclick="switchView('home')" title="My Dashboard">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      </div>
+      <div class="dock-icon-btn" onclick="switchView('overview')" title="Spatial Overview">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </div>
+      <div class="dock-icon-btn" onclick="switchView('transactions')" title="Transactions Ledger">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      </div>
+      <div class="dock-icon-btn" onclick="switchView('xray')" title="Decision X-Ray">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </div>
+      <div class="dock-icon-btn" onclick="switchView('goals')" title="Goal Intelligence">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+      </div>
+      <div class="dock-icon-btn" onclick="switchView('advisor')" title="AI Advisor">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </div>
+      <div class="dock-icon-btn" onclick="switchView('settings')" title="Settings">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </div>
+    </div>
+
+    <!-- LEFT SPATIAL WINDOW (Active in Panoramic Mode) -->
+    <div class="left-spatial-window">
+      <div class="sub-nav-row">
+        <div class="pill-group">
+          <div class="pill-tab active">Overview</div>
+          <div class="pill-tab" onclick="switchView('transactions')">Budget &amp; Spending</div>
+        </div>
+        <div class="pill-add-btn" onclick="switchView('xray')">+</div>
+      </div>
+
+      <!-- Financial Checkup Bar Chart (6M) -->
+      <div style="background: var(--card-surface); border: 1px solid var(--card-border); border-radius: 20px; padding: 12px 14px;">
+        <div class="checkup-chart-header">
+          <div style="font-size: 11.5px; font-weight: 600; color: #fff;">Financial Checkup</div>
+          <div style="font-size: 9px; color: var(--amber-accent); font-weight: 600; background: rgba(245, 158, 11, 0.15); padding: 2px 8px; border-radius: 999px;">6M Trend</div>
+        </div>
+
+        <div class="bar-chart-strip">
+          <div class="bar-group">
+            <div class="chart-bar-single" style="height: 65px; background: #10b981;"></div>
+            <div class="chart-bar-single" style="height: 48px; background: #38bdf8;"></div>
+            <div class="chart-month-lbl">Mar</div>
+          </div>
+          <div class="bar-group">
+            <div class="chart-bar-single" style="height: 72px; background: #10b981;"></div>
+            <div class="chart-bar-single" style="height: 54px; background: #38bdf8;"></div>
+            <div class="chart-month-lbl">Apr</div>
+          </div>
+          <div class="bar-group">
+            <div class="chart-bar-single" style="height: 68px; background: #10b981;"></div>
+            <div class="chart-bar-single" style="height: 50px; background: #38bdf8;"></div>
+            <div class="chart-month-lbl">May</div>
+          </div>
+          <div class="bar-group">
+            <div class="chart-bar-single" style="height: 80px; background: #10b981;"></div>
+            <div class="chart-bar-single" style="height: 62px; background: #38bdf8;"></div>
+            <div class="chart-month-lbl">Jun</div>
+          </div>
+          <div class="bar-group">
+            <div class="chart-bar-single" style="height: 75px; background: #10b981;"></div>
+            <div class="chart-bar-single" style="height: 58px; background: #38bdf8;"></div>
+            <div class="chart-month-lbl">Jul</div>
+          </div>
+          <div class="bar-group">
+            <div class="chart-bar-single" style="height: 88px; background: #10b981;"></div>
+            <div class="chart-bar-single" style="height: 70px; background: #38bdf8; box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);"></div>
+            <div class="chart-month-lbl" style="color: #fff; font-weight: 600;">Aug</div>
+          </div>
+          <div class="bar-group">
+            <div class="chart-bar-single" style="height: 82px; background: #10b981; opacity: 0.5;"></div>
+            <div class="chart-bar-single" style="height: 60px; background: #38bdf8; opacity: 0.5;"></div>
+            <div class="chart-month-lbl">Sep</div>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 14px; font-size: 8.5px; color: var(--text-secondary);">
+          <span style="display: flex; align-items: center; gap: 4px;"><span style="width: 6px; height: 6px; border-radius: 50%; background: #10b981;"></span> Income</span>
+          <span style="display: flex; align-items: center; gap: 4px;"><span style="width: 6px; height: 6px; border-radius: 50%; background: #38bdf8;"></span> Spending</span>
+          <span style="display: flex; align-items: center; gap: 4px;"><span style="width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.4);"></span> Budget Cap</span>
+        </div>
+      </div>
+
+      <!-- Hollow Rotating Donut Gauge (Net Worth / Assets) -->
+      <div class="hollow-donut-wrap">
+        <div class="hollow-donut-circle">
+          <div class="hollow-rotating-orbit"></div>
+          <svg class="donut-svg" viewBox="0 0 60 60">
+            <circle cx="30" cy="30" r="23" fill="none" stroke="rgba(255, 255, 255, 0.08)" stroke-width="5" />
+            <circle cx="30" cy="30" r="23" fill="none" stroke="#10b981" stroke-width="5" stroke-dasharray="144" stroke-dashoffset="40" stroke-linecap="round" />
+            <circle cx="30" cy="30" r="23" fill="none" stroke="#38bdf8" stroke-width="5" stroke-dasharray="144" stroke-dashoffset="100" stroke-linecap="round" />
+            <circle cx="30" cy="30" r="23" fill="none" stroke="#f59e0b" stroke-width="5" stroke-dasharray="144" stroke-dashoffset="130" stroke-linecap="round" />
+          </svg>
+          <div style="position: absolute; text-align: center;">
+            <div style="font-size: 8px; color: var(--text-secondary);">Assets</div>
+            <div style="font-size: 11px; font-weight: 700; color: #fff;">100%</div>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size: 9px; color: var(--text-secondary);">Total Asset Value</div>
+          <div style="font-size: 15px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums;" id="leftTotalAsset">₹ 1,92,07,912.00</div>
+          <div style="font-size: 9px; color: rgba(255,255,255,0.65); margin-top: 3px;">
+            Physical Assets: <span style="color: #fff; font-weight: 600;" id="leftPhysicalAsset">₹ 1,00,00,000.00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Ledger List in Left Window -->
+      <div style="font-size: 10px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 4px;">Recent Feed</div>
+      <div style="display: flex; flex-direction: column; gap: 5px; max-height: 140px; overflow-y: auto;">
+        <div style="display: flex; justify-content: space-between; font-size: 10px; background: rgba(255,255,255,0.03); padding: 6px 10px; border-radius: 10px;">
+          <span>Jane Morgan</span>
+          <span style="color: #fff; font-weight: 600;">- ₹ 43.19</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 10px; background: rgba(255,255,255,0.03); padding: 6px 10px; border-radius: 10px;">
+          <span>Apple.com</span>
+          <span style="color: #fff; font-weight: 600;">- ₹ 1,45,000</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 10px; background: rgba(255,255,255,0.03); padding: 6px 10px; border-radius: 10px;">
+          <span>nike.com</span>
+          <span style="color: #fff; font-weight: 600;">- ₹ 12,500</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN SPATIAL PLATE GLASS WINDOW (Center) -->
+    <div class="main-spatial-window">
+
+      <!-- VIEW 0: AARAV HOME — Your Custom Dashboard Design -->
+      <div id="view-home" class="view-container active">
+        <div class="aarav-home-grid">
+
+          <!-- TOP LEFT: Safe-to-Spend Hero Card -->
+          <div class="sts-hero-card">
+            <div>
+              <div class="sts-fixed-var-pill">
+                <span>Fixed: <strong style="color:#fff;">₹24,000</strong></span>
+                <span style="color:rgba(255,255,255,0.3);">|</span>
+                <span>Var: <strong style="color:#fff;">₹14,400</strong></span>
+              </div>
+              <div class="sts-label">Safe-to-Spend Estimate</div>
+              <div class="sts-amount">₹15,000</div>
+              <div class="sts-formula">₹40,000 funds − ₹12,000 commitments − ₹8,000 savings − ₹5,000 buffer.</div>
+              <div class="sts-category-row">
+                <div class="sts-cat-pill">Rent</div>
+                <div class="sts-cat-pill">Food</div>
+                <div class="sts-cat-pill">Travel</div>
+                <div class="sts-cat-pill">EMI</div>
+                <div class="sts-cat-pill">Education</div>
+              </div>
+            </div>
+            <button class="sts-cta-btn" onclick="switchView('xray')">
+              Run Decision X-Ray
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+
+          <!-- TOP RIGHT: Hi Aarav Panel -->
+          <div class="hi-aarav-panel">
+            <div class="aarav-greeting-row">
+              <div>
+                <div style="display:flex;align-items:center;gap:7px;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                  <div class="aarav-name">Hi Aarav</div>
+                </div>
+                <div class="aarav-status">
+                  <div class="status-dot-orange"></div>
+                  1 goal needs attention • 2 bills due
+                </div>
+              </div>
+              <div class="aarav-avatar-btn" onclick="switchView('settings')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </div>
+            </div>
+
+            <!-- Laptop X-Ray alert -->
+            <div class="xray-alert-card" onclick="switchView('xray')">
+              <div>
+                <div class="xray-alert-title">Laptop X-Ray (₹60,000)</div>
+                <div class="xray-alert-sub">6-mo EMI keeps ₹5,000 Safe-to-Spend</div>
+              </div>
+              <button class="xray-now-btn">Now &gt;</button>
+            </div>
+
+            <!-- Monthly Review -->
+            <div>
+              <div class="monthly-review-label">
+                Monthly Review
+                <span class="view-all-link" onclick="switchView('transactions')">View all →</span>
+              </div>
+              <div class="monthly-grid">
+                <div class="monthly-tile">
+                  <div class="monthly-tile-icon" style="background:rgba(16,185,129,0.15);">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                  </div>
+                  <div class="monthly-tile-amt">₹65,000</div>
+                  <div class="monthly-tile-label">Monthly Income</div>
+                </div>
+                <div class="monthly-tile">
+                  <div class="monthly-tile-icon" style="background:rgba(249,115,22,0.15);">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  </div>
+                  <div class="monthly-tile-amt">₹38,400</div>
+                  <div class="monthly-tile-label">Total Expenses</div>
+                </div>
+                <div class="monthly-tile">
+                  <div class="monthly-tile-icon" style="background:rgba(99,102,241,0.15);">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                  </div>
+                  <div class="monthly-tile-amt">₹26,600</div>
+                  <div class="monthly-tile-label">Net Cash Flow</div>
+                </div>
+                <div class="monthly-tile">
+                  <div class="monthly-tile-icon" style="background:rgba(167,139,250,0.15);">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+                  </div>
+                  <div class="monthly-tile-amt">₹15,000</div>
+                  <div class="monthly-tile-label">Safe-to-Spend</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BOTTOM LEFT: Upcoming Commitments -->
+          <div class="commitments-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <div style="font-size:13px;font-weight:700;color:#fff;">Upcoming Commitments</div>
+              </div>
+              <div class="view-all-link" onclick="switchView('transactions')">View Ledger →</div>
+            </div>
+
+            <div class="commitment-row">
+              <div class="commit-date">01<br>Dec</div>
+              <div class="commit-dot"></div>
+              <div class="commit-info">
+                <div class="commit-name">Apartment Rent</div>
+                <div class="commit-sub">Monthly • Annual eq. ₹1,44,000</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <div class="commit-amount">₹12,000</div>
+                <div class="commit-tag tag-rent">Rent</div>
+              </div>
+            </div>
+
+            <div class="commitment-row">
+              <div class="commit-date">05<br>Dec</div>
+              <div class="commit-dot"></div>
+              <div class="commit-info">
+                <div class="commit-name">Two-Wheeler EMI</div>
+                <div class="commit-sub">Monthly • Annual eq. ₹50,400</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <div class="commit-amount">₹4,200</div>
+                <div class="commit-tag tag-emi">EMI</div>
+              </div>
+            </div>
+
+            <div class="commitment-row">
+              <div class="commit-date">08<br>Dec</div>
+              <div class="commit-dot" style="background:#a78bfa;box-shadow:0 0 5px rgba(167,139,250,0.5);"></div>
+              <div class="commit-info">
+                <div class="commit-name">Broadband &amp; Cloud</div>
+                <div class="commit-sub">Monthly • Annual eq. ₹19,800</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <div class="commit-amount">₹1,650</div>
+                <div class="commit-tag tag-sub">Subscription</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BOTTOM RIGHT: Ongoing Goals -->
+          <div class="goals-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                <div style="font-size:13px;font-weight:700;color:#fff;">Ongoing Goals</div>
+              </div>
+              <div class="view-all-link" onclick="switchView('goals')">View all →</div>
+            </div>
+
+            <!-- Goal 1: Work Laptop Upgrade -->
+            <div class="goal-row">
+              <div class="goal-row-top">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <div class="goal-icon-wrap">💻</div>
+                  <div>
+                    <div class="goal-name">Work Laptop Upgrade</div>
+                    <div class="goal-sub">Needs ₹8,000/mo • Planned ₹5,000/mo</div>
+                  </div>
+                </div>
+                <div class="goal-status-at-risk">At Risk</div>
+              </div>
+              <div class="goal-progress-wrap">
+                <div class="goal-progress-bar">
+                  <div class="goal-progress-fill" style="width:20%;background:#f97316;"></div>
+                </div>
+                <div class="goal-progress-pct">20%</div>
+              </div>
+            </div>
+
+            <!-- Goal 2: Emergency Buffer -->
+            <div class="goal-row">
+              <div class="goal-row-top">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <div class="goal-icon-wrap">🛡️</div>
+                  <div>
+                    <div class="goal-name">Emergency Buffer (3 mo)</div>
+                    <div class="goal-sub">₹30,000 essential/mo × 3 months</div>
+                  </div>
+                </div>
+                <div class="goal-status-on-track">On Track</div>
+              </div>
+              <div class="goal-progress-wrap">
+                <div class="goal-progress-bar">
+                  <div class="goal-progress-fill" style="width:75%;background:#f97316;"></div>
+                </div>
+                <div class="goal-progress-pct">75%</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- VIEW 1: OVERVIEW (ORIGINAL EXACT ARCHITECTURE POPULATED WITH FINAURA) -->
+      <div id="view-overview" class="view-container">
+        <div class="window-inner-grid">
+
+          <!-- LEFT GAUGES COLUMN (4 Circular Arcs with Hollow Orbit Animation) -->
+          <div class="gauge-strip">
+            <div style="font-size:12px;font-weight:700;color:#fff;padding-left:4px;margin-bottom:2px;letter-spacing:0.04em;">My KPIs</div>
+            <!-- 1: Savings Consistency (82% Steady) -->
+            <div class="gauge-tile">
+              <div class="gauge-circle-wrap">
+                <div class="gauge-hollow-spin"></div>
+                <svg class="gauge-svg" viewBox="0 0 60 60">
+                  <circle class="gauge-bg-arc" cx="30" cy="30" r="23" stroke-dasharray="144" stroke-dashoffset="0"/>
+                  <circle class="gauge-fill-arc" cx="30" cy="30" r="23" stroke="#10b981" stroke-dasharray="144" stroke-dashoffset="26"/>
+                </svg>
+                <div class="gauge-value-text">82%<br>Steady</div>
+              </div>
+              <div class="gauge-title">Savings Consistency ℹ</div>
+            </div>
+
+            <!-- 2: Commitment Cover (3.3x) -->
+            <div class="gauge-tile">
+              <div class="gauge-circle-wrap">
+                <div class="gauge-hollow-spin" style="animation-duration: 22s; animation-direction: reverse;"></div>
+                <svg class="gauge-svg" viewBox="0 0 60 60">
+                  <circle class="gauge-bg-arc" cx="30" cy="30" r="23"/>
+                  <circle class="gauge-fill-arc" cx="30" cy="30" r="23" stroke="#10b981" stroke-dasharray="144" stroke-dashoffset="18"/>
+                </svg>
+                <div class="gauge-value-text">3.3×<br>Covered</div>
+              </div>
+              <div class="gauge-title">Commitment Cover ℹ</div>
+            </div>
+
+            <!-- 3: Emergency Buffer (75% Funded) -->
+            <div class="gauge-tile">
+              <div class="gauge-circle-wrap">
+                <div class="gauge-hollow-spin" style="animation-duration: 16s;"></div>
+                <svg class="gauge-svg" viewBox="0 0 60 60">
+                  <circle class="gauge-bg-arc" cx="30" cy="30" r="23"/>
+                  <circle class="gauge-fill-arc" cx="30" cy="30" r="23" stroke="#38bdf8" stroke-dasharray="144" stroke-dashoffset="36"/>
+                </svg>
+                <div class="gauge-value-text">75%<br>Funded</div>
+              </div>
+              <div class="gauge-title">Emergency Buffer ℹ</div>
+            </div>
+
+            <!-- 4: Cash-Flow Stability (68%) -->
+            <div class="gauge-tile">
+              <div class="gauge-circle-wrap">
+                <div class="gauge-hollow-spin" style="animation-duration: 26s; animation-direction: reverse;"></div>
+                <svg class="gauge-svg" viewBox="0 0 60 60">
+                  <circle class="gauge-bg-arc" cx="30" cy="30" r="23"/>
+                  <circle class="gauge-fill-arc" cx="30" cy="30" r="23" stroke="#38bdf8" stroke-dasharray="144" stroke-dashoffset="46"/>
+                </svg>
+                <div class="gauge-value-text">68%<br>Early</div>
+              </div>
+              <div class="gauge-title">Cash-Flow Stability ℹ</div>
+            </div>
+          </div>
+
+          <!-- RIGHT FLOW: ACCOUNTS -> HIGHLIGHTS -> TRANSACTIONS -->
+          <div class="main-content-flow">
+
+            <!-- 1. ACCOUNTS ROW -->
+            <div>
+              <div class="sub-nav-row" style="margin-bottom: 7px;">
+                <div class="pill-group">
+                  <div class="pill-tab active">Safe-to-Spend</div>
+                  <div class="pill-tab" onclick="switchView('transactions')">Commitments</div>
+                </div>
+                <div class="pill-add-btn" onclick="switchView('xray')" title="Run Decision X-Ray">+</div>
+              </div>
+
+              <div class="accounts-grid">
+                <!-- Account 1: Safe-to-Spend (Main Account) -->
+                <div class="account-box" onclick="switchView('xray')" style="cursor: pointer;">
+                  <div class="account-info">
+                    <div class="ac-icon-wrap" style="color: #10b981;">💼</div>
+                    <div>
+                      <div class="ac-amount" id="cardSafeToSpend">₹ 15,000.00</div>
+                      <div class="ac-label">Safe-to-Spend (Flexible)</div>
+                    </div>
+                  </div>
+                  <div style="font-size: 13px; opacity: 0.7;">💳</div>
+                </div>
+
+                <!-- Account 2: Commitments (Family Account) -->
+                <div class="account-box" onclick="switchView('transactions')" style="cursor: pointer;">
+                  <div class="account-info">
+                    <div class="ac-icon-wrap" style="color: #38bdf8;">👥</div>
+                    <div>
+                      <div class="ac-amount" id="cardCommitments">₹ 12,000.00</div>
+                      <div class="ac-label">Commitments (Reserved)</div>
+                    </div>
+                  </div>
+                  <img src="images/family-avatars.png" style="height: 18px; object-fit: contain;" alt="Avatars" />
+                </div>
+
+                <!-- Account 3: Safety Buffer (Chase Checking) -->
+                <div class="account-box" onclick="switchView('goals')" style="cursor: pointer;">
+                  <div class="account-info">
+                    <div class="ac-icon-wrap" style="color: #38bdf8; background: rgba(30, 64, 175, 0.35);">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 12l10 10 10-10L12 2zm0 4.5l5.5 5.5-5.5 5.5-5.5-5.5L12 6.5z"/></svg>
+                    </div>
+                    <div>
+                      <div class="ac-amount" id="cardBuffer">₹ 5,000.00</div>
+                      <div class="ac-label">Safety Buffer (Untouchable)</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. INSIGHTS ROW -->
+            <div>
+              <div class="sub-nav-row" style="margin-bottom: 7px;">
+                <div class="pill-group">
+                  <div class="pill-tab active">Insights</div>
+                  <div class="pill-tab" onclick="switchView('goals')">Goals</div>
+                </div>
+              </div>
+
+              <div class="highlights-grid">
+                <!-- Highlight 1: Monthly Highlights -->
+                <div class="highlight-card" onclick="switchView('transactions')" style="cursor: pointer;">
+                  <div class="card-h-title">Monthly Highlights</div>
+                  <div class="hl-stats-row">
+                    <div>
+                      <div class="hl-stat-num">23</div>
+                      <div class="hl-stat-lbl">purchases</div>
+                    </div>
+                    <div>
+                      <div class="hl-stat-num">11</div>
+                      <div class="hl-stat-lbl">locations</div>
+                    </div>
+                    <div>
+                      <div class="hl-stat-num">4</div>
+                      <div class="hl-stat-lbl">goals</div>
+                    </div>
+                    <div>
+                      <div class="hl-stat-num">3</div>
+                      <div class="hl-stat-lbl">events</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Highlight 2: Trip to Italy (David Statue Cutout) -->
+                <div class="highlight-card" onclick="switchView('goals')" style="cursor: pointer;">
+                  <div class="card-h-title">Trip to Italy is coming up!</div>
+                  <div class="trip-body">
+                    <div class="trip-text">
+                      Relax, your card has travel insurance for your entire family.<br>
+                      <span style="color: rgba(255,255,255,0.4); font-size: 8px;">Discover more deals for your trip &gt;</span>
+                    </div>
+                    <img src="images/italy-statue.png" class="trip-statue-img" alt="David Statue" />
+                  </div>
+                </div>
+
+                <!-- Highlight 3: You're making an impact (Dog Shelter Cutout) -->
+                <div class="highlight-card" onclick="switchView('advisor')" style="cursor: pointer;">
+                  <div class="card-h-title">You're making an impact.</div>
+                  <div style="font-size: 9px; color: var(--text-secondary); line-height: 1.35;">
+                    Thank you for donating to the dog shelter!
+                  </div>
+                  <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 4px;">
+                    <span style="font-size: 8px; color: rgba(255,255,255,0.4);">You previously helped:</span>
+                    <img src="images/dog-shelter.png" class="dog-shelter-img" alt="Dogs" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. TRANSACTIONS ROW -->
+            <div>
+              <div class="sub-nav-row" style="margin-bottom: 7px;">
+                <div class="pill-group">
+                  <div class="pill-tab active">Transactions</div>
+                  <div class="pill-tab" onclick="switchView('transactions')">Upcoming</div>
+                </div>
+                <div class="pill-add-btn" onclick="switchView('transactions')" title="All Transactions">&gt;</div>
+              </div>
+
+              <div class="tx-grid">
+                <!-- Card 1: Jane Morgan (Vibrant Blue Selected Card from Screenshot) -->
+                <div class="tx-card" onclick="switchView('transactions')" style="cursor: pointer; background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%); border-color: rgba(147, 197, 253, 0.45); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);">
+                  <div class="tx-top-icon">
+                    <img src="images/jane-morgan.png" class="tx-avatar-circle" style="border: 2px solid #fff;" alt="Jane" />
+                  </div>
+                  <div>
+                    <div class="tx-name" style="color: #fff;">Jane Morgan</div>
+                    <div class="tx-amount" style="color: #fff;">- ₹ 43.19</div>
+                    <div class="tx-meta-row">
+                      <span style="color: rgba(255,255,255,0.75);">Main Account</span>
+                      <span style="color: rgba(255,255,255,0.75);">Today</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Card 2: Apple.com (Apple Vision Pro Cutout) -->
+                <div class="tx-card" onclick="switchView('xray')" style="cursor: pointer;">
+                  <div class="tx-top-icon">
+                    <img src="images/vision-pro.png" class="tx-product-img" alt="Vision Pro" />
+                    <div style="display: flex; gap: 4px; align-items: center;">
+                      <span class="tx-badge-percent">%</span>
+                      <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" opacity="0.6"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.84c.63-.78 1.06-1.86.94-2.94-.92.04-2.02.62-2.67 1.4-.58.67-.99 1.76-.85 2.82 1.03.08 2.06-.55 2.58-1.28z"/></svg>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="tx-name">Apple.com</div>
+                    <div class="tx-amount" id="txAppleAmount">- ₹ 1,45,000.00</div>
+                    <div class="tx-meta-row">
+                      <span>Platinum Card</span>
+                      <span>21 Aug</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Card 3: nike.com (Nike Sneaker Cutout) -->
+                <div class="tx-card" onclick="switchView('transactions')" style="cursor: pointer;">
+                  <div class="tx-top-icon">
+                    <img src="images/nike-sneaker.png" class="tx-product-img" alt="Nike" />
+                    <div style="display: flex; gap: 4px; align-items: center;">
+                      <span class="tx-badge-percent">%</span>
+                      <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" opacity="0.6"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.84c.63-.78 1.06-1.86.94-2.94-.92.04-2.02.62-2.67 1.4-.58.67-.99 1.76-.85 2.82 1.03.08 2.06-.55 2.58-1.28z"/></svg>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="tx-name">nike.com</div>
+                    <div class="tx-amount" id="txNikeAmount">- ₹ 12,500.00</div>
+                    <div class="tx-meta-row">
+                      <span>Platinum Card</span>
+                      <span>21 Aug</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Card 4: Car loan (White Car Cutout) -->
+                <div class="tx-card" onclick="switchView('transactions')" style="cursor: pointer;">
+                  <div class="tx-top-icon">
+                    <img src="images/white-car.png" class="tx-product-img" alt="Car" />
+                  </div>
+                  <div>
+                    <div class="tx-name">Car loan</div>
+                    <div class="tx-amount" id="txCarAmount">- ₹ 42,000.00</div>
+                    <div class="tx-meta-row">
+                      <span>Main Account</span>
+                      <span>15 Aug</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 2: TRANSACTIONS (ADD TRANSACTION + LEDGER) -->
+      <div id="view-transactions" class="view-container">
+        <div class="financial-brain-strip" style="margin-bottom: 12px;">
+          <div class="brain-title">
+            <span>Financial Brain</span>
+            <span style="opacity:0.4;">•</span>
+            <span style="font-weight:400; color:rgba(255,255,255,0.5);">Manual + HDFC CSV Import (Updated 12 mins ago)</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="brain-search-pill">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="text" placeholder="Filter ledger..." oninput="searchLedger(this.value)" />
+            </div>
+          </div>
+        </div>
+
+        <div class="two-panel-layout">
+          <!-- LEFT PANEL: Add Transaction -->
+          <div class="panel-left">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <h3 style="font-size:14px;font-weight:700;color:#fff;">Add Transaction</h3>
+              <button class="csv-import-btn" onclick="alert('HDFC Bank CSV verified: 0 duplicate entries found.')">
+                📄 CSV Import Check
+              </button>
+            </div>
+
+            <div class="fn-field-group">
+              <input type="text" class="fn-input" id="newTxDesc" placeholder="Description (e.g. Metro Card Recharge)" />
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <input type="number" class="fn-input" id="newTxAmount" placeholder="Amount (₹)" />
+              <select class="fn-select" id="newTxType">
+                <option value="Expense">Expense</option>
+                <option value="Income">Income</option>
+                <option value="Transfer">Transfer</option>
+                <option value="Refund">Refund</option>
+              </select>
+            </div>
+
+            <div class="fn-field-group">
+              <select class="fn-select" id="newTxCategory">
+                <option value="Food & Dining">Food &amp; Dining</option>
+                <option value="Rent">Rent</option>
+                <option value="Travel">Travel</option>
+                <option value="Salary">Salary</option>
+                <option value="Subscription">Subscription</option>
+                <option value="Electronics">Electronics</option>
+              </select>
+            </div>
+
+            <button class="add-tx-btn" onclick="addNewTransaction()" style="margin-top:4px;">
+              + Save Transaction (Audit Logged)
+            </button>
+          </div>
+
+          <!-- RIGHT PANEL: Ledger -->
+          <div class="panel-right">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <h3 style="font-size:14px;font-weight:700;color:#fff;" id="ledgerCountTitle">Ledger (6)</h3>
+              <div class="brain-search-pill" style="width:150px;">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="text" placeholder="Filter..." oninput="searchLedger(this.value)" />
+              </div>
+            </div>
+
+            <div class="filter-tab-row">
+              <div class="filter-tab active" onclick="filterTx('all', this)">All</div>
+              <div class="filter-tab" onclick="filterTx('income', this)">Income</div>
+              <div class="filter-tab" onclick="filterTx('expense', this)">Expense</div>
+              <div class="filter-tab" onclick="filterTx('refund', this)">Refund</div>
+              <div class="filter-tab" onclick="filterTx('transfer', this)">Transfer</div>
+            </div>
+
+            <div id="ledgerListContainer" style="display:flex;flex-direction:column;gap:8px;max-height:310px;overflow-y:auto;padding-right:4px;">
+              <div class="ledger-row tx-ledger-item" data-type="income">
+                <div class="ledger-row-left">
+                  <div class="ledger-row-name">
+                    Monthly Salary Credit
+                    <span class="ledger-type-pill type-income">Income</span>
+                  </div>
+                  <div class="ledger-row-meta">
+                    <span>01 Nov 2026 • Salary • HDFC Bank CSV</span>
+                  </div>
+                  <div style="font-size:8.5px;color:#f59e0b;margin-top:2px;">🛡️ Primary salaried income</div>
+                </div>
+                <div class="ledger-amount income">+₹65,000</div>
+              </div>
+
+              <div class="ledger-row tx-ledger-item" data-type="expense">
+                <div class="ledger-row-left">
+                  <div class="ledger-row-name">
+                    Flat Rent — Indiranagar
+                    <span class="ledger-type-pill type-expense">Expense</span>
+                  </div>
+                  <div class="ledger-row-meta">
+                    <span>02 Nov 2026 • Rent • UPI Manual</span>
+                  </div>
+                </div>
+                <div class="ledger-amount expense">₹12,000</div>
+              </div>
+
+              <div class="ledger-row tx-ledger-item" data-type="expense">
+                <div class="ledger-row-left">
+                  <div class="ledger-row-name">
+                    Intercity Train &amp; Cab
+                    <span class="ledger-type-pill type-expense">Expense</span>
+                  </div>
+                  <div class="ledger-row-meta">
+                    <span>14 Nov 2026 • Travel • HDFC Bank CSV</span>
+                  </div>
+                  <div style="font-size:8.5px;color:#f59e0b;margin-top:2px;">🕒 +28% vs Oct</div>
+                </div>
+                <div class="ledger-amount expense">₹4,850</div>
+              </div>
+
+              <div class="ledger-row tx-ledger-item" data-type="expense">
+                <div class="ledger-row-left">
+                  <div class="ledger-row-name">
+                    Swiggy &amp; Groceries
+                    <span class="ledger-type-pill type-expense">Expense</span>
+                  </div>
+                  <div class="ledger-row-meta">
+                    <span>18 Nov 2026 • Food • UPI CSV</span>
+                  </div>
+                </div>
+                <div class="ledger-amount expense">₹6,200</div>
+              </div>
+
+              <div class="ledger-row tx-ledger-item" data-type="transfer">
+                <div class="ledger-row-left">
+                  <div class="ledger-row-name">
+                    Self Transfer to Savings
+                    <span class="ledger-type-pill type-transfer">Transfer</span>
+                  </div>
+                  <div class="ledger-row-meta">
+                    <span>20 Nov 2026 • Savings • Auto Sweep</span>
+                  </div>
+                </div>
+                <div class="ledger-amount expense">₹8,000</div>
+              </div>
+
+              <div class="ledger-row tx-ledger-item" data-type="expense">
+                <div class="ledger-row-left">
+                  <div class="ledger-row-name">
+                    Broadband &amp; Cloud
+                    <span class="ledger-type-pill type-expense">Expense</span>
+                  </div>
+                  <div class="ledger-row-meta">
+                    <span>24 Nov 2026 • Subscription • AutoPay</span>
+                  </div>
+                </div>
+                <div class="ledger-amount expense">₹1,650</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 3: DECISION X-RAY — SIGNATURE FEATURE -->
+      <div id="view-xray" class="view-container">
+        <!-- Top Gradient Hero Banner -->
+        <div style="background:linear-gradient(135deg, rgba(249,115,22,0.16) 0%, rgba(20,16,12,0.85) 60%); border:1px solid rgba(249,115,22,0.25); border-radius:18px; padding:14px 18px; display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+          <div>
+            <div style="font-size:9px;font-weight:700;letter-spacing:0.12em;color:var(--theme-accent);text-transform:uppercase;">🔍 DECISION X-RAY — SIGNATURE FEATURE</div>
+            <h3 style="font-size:17px;font-weight:700;color:#fff;margin-top:3px;">Simulate before you spend</h3>
+            <p style="font-size:10px;color:rgba(255,255,255,0.55);margin-top:2px;">Test a planned purchase or EMI against your real snapshot. No actual transaction is created unless you manually confirm.</p>
+          </div>
+          <div class="sts-corner-badge">
+            <div style="font-size:9px;color:rgba(255,255,255,0.5);">Current Safe-to-Spend</div>
+            <div style="font-size:18px;font-weight:700;color:#10b981;font-variant-numeric:tabular-nums;">₹15,000</div>
+          </div>
+        </div>
+
+        <div class="two-panel-layout">
+          <!-- LEFT: Scenario Inputs -->
+          <div class="panel-left">
+            <h4 style="font-size:13px;font-weight:700;color:#fff;">Scenario Inputs</h4>
+
+            <div class="fn-field-group">
+              <div class="fn-label">Planned Purchase</div>
+              <input type="text" class="fn-input" id="xrayPurchaseName" value="Work Laptop" oninput="updateXRay()" />
+            </div>
+
+            <div class="fn-field-group">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="fn-label" style="margin:0;">Purchase Amount</span>
+                <span style="font-size:12px;font-weight:700;color:var(--theme-accent);" id="xrayAmountDisplay">₹60,000</span>
+              </div>
+              <input type="range" class="fn-range" id="xraySlider" min="5000" max="150000" step="5000" value="60000" oninput="updateXRay()" style="margin-top:6px;" />
+            </div>
+
+            <div class="fn-field-group">
+              <div class="fn-label">Payment Mode</div>
+              <div class="payment-pill-row">
+                <div class="payment-pill active" onclick="setEmi(0, this)">One-time</div>
+                <div class="payment-pill" onclick="setEmi(3, this)">3 Mo EMI</div>
+                <div class="payment-pill" onclick="setEmi(6, this)">6 Mo EMI</div>
+                <div class="payment-pill" onclick="setEmi(12, this)">12 Mo EMI</div>
+              </div>
+            </div>
+
+            <div class="fn-field-group">
+              <div class="fn-label">Category</div>
+              <select class="fn-select" id="xrayCategory">
+                <option>Electronics</option>
+                <option>Travel &amp; Holiday</option>
+                <option>Home &amp; Appliance</option>
+                <option>Education</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- RIGHT: Before vs After Financial Impact -->
+          <div class="panel-right">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <h4 style="font-size:13px;font-weight:700;color:#fff;">Before vs After Financial Impact</h4>
+              <span class="strain-badge" id="xrayStrainBadge">⚠ Buffer / Budget Strain</span>
+            </div>
+
+            <div class="impact-stat-row">
+              <div class="impact-stat-card">
+                <div style="font-size:9.5px;color:rgba(255,255,255,0.5);">Available Funds</div>
+                <div class="impact-stat-before">₹40,000</div>
+                <div class="impact-stat-after" id="xrayAvailAfter">-₹20,000</div>
+              </div>
+
+              <div class="impact-stat-card">
+                <div style="font-size:9.5px;color:rgba(255,255,255,0.5);">Safe-to-Spend</div>
+                <div class="impact-stat-before">₹15,000</div>
+                <div class="impact-stat-after" id="xrayNewSafe">-₹45,000</div>
+              </div>
+
+              <div class="impact-stat-card">
+                <div style="font-size:9.5px;color:rgba(255,255,255,0.5);">Safety Buffer</div>
+                <div class="impact-stat-before">₹5,000</div>
+                <div class="impact-stat-after" id="xrayBufferStatus" style="color:#facc15;">₹0</div>
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size:10.5px;font-weight:600;color:rgba(255,255,255,0.7);margin-bottom:8px;">Alternative Scenarios</div>
+              <div class="alt-scenario-row">
+                <div class="alt-scenario-pill" onclick="setEmi(3, document.querySelectorAll('.payment-pill')[1])">
+                  <div class="alt-scenario-name" style="color:#f97316;">Wait 3 Months</div>
+                  <div class="alt-scenario-desc" id="xrayAltWait">Save ₹20,000/mo — keeps buffer intact.</div>
+                </div>
+                <div class="alt-scenario-pill" onclick="document.getElementById('xraySlider').value=45000; updateXRay();">
+                  <div class="alt-scenario-name" style="color:#38bdf8;">Lower-Cost (75%)</div>
+                  <div class="alt-scenario-desc" id="xrayAltLower">Option at ₹45,000 saves ₹15,000.</div>
+                </div>
+                <div class="alt-scenario-pill">
+                  <div class="alt-scenario-name" style="color:#a78bfa;">Goal Impact</div>
+                  <div class="alt-scenario-desc" id="xrayGoalDelay">Work Laptop goal shifts by ~12 month(s).</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:8px;">
+              <span style="font-size:9.5px;color:rgba(255,255,255,0.45);">✨ Final decision is yours — record only if you proceed.</span>
+              <button class="confirm-cta-btn" style="width:auto;padding:9px 20px;white-space:nowrap;" id="xrayConfirmBtn" onclick="confirmXRay()">
+                Confirm &amp; Record (₹60,000)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 4: GOALS (GOAL INTELLIGENCE ENGINE) -->
+      <div id="view-goals" class="view-container">
+        <div class="financial-brain-strip" style="margin-bottom: 12px;">
+          <div class="brain-title">
+            <span>Financial Brain</span>
+            <span style="opacity:0.4;">•</span>
+            <span style="font-weight:400; color:rgba(255,255,255,0.5);">Manual + HDFC CSV Import (Updated 12 mins ago)</span>
+          </div>
+        </div>
+
+        <div class="two-panel-layout">
+          <!-- LEFT PANEL: Goal Intelligence List -->
+          <div class="panel-left">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <h4 style="font-size:13.5px;font-weight:700;color:#fff;">Goal Intelligence</h4>
+              <span style="font-size:9.5px;color:rgba(255,255,255,0.45);">Valuation + Feasibility</span>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <!-- Goal 1 -->
+              <div class="goal-list-item active" onclick="selectGoal(0, this)">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                  <span style="font-size:12px;font-weight:700;color:#fff;">Work Laptop Upgrade</span>
+                  <span style="background:rgba(245,158,11,0.2);color:#fde68a;font-size:8.5px;font-weight:600;padding:2px 8px;border-radius:999px;">At Risk</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:9.5px;color:rgba(255,255,255,0.5);margin-bottom:6px;">
+                  <span>₹24,000 / ₹1,20,000</span>
+                  <span style="font-weight:700;color:#fff;">20%</span>
+                </div>
+                <div class="goal-progress-bar">
+                  <div class="goal-progress-fill" style="width:20%;background:#f97316;"></div>
+                </div>
+              </div>
+
+              <!-- Goal 2 -->
+              <div class="goal-list-item" onclick="selectGoal(1, this)">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                  <span style="font-size:12px;font-weight:700;color:#fff;">Emergency Buffer (3 mo)</span>
+                  <span style="background:rgba(16,185,129,0.2);color:#6ee7b7;font-size:8.5px;font-weight:600;padding:2px 8px;border-radius:999px;">On Track</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:9.5px;color:rgba(255,255,255,0.5);margin-bottom:6px;">
+                  <span>₹67,500 / ₹90,000</span>
+                  <span style="font-weight:700;color:#fff;">75%</span>
+                </div>
+                <div class="goal-progress-bar">
+                  <div class="goal-progress-fill" style="width:75%;background:#f97316;"></div>
+                </div>
+              </div>
+
+              <!-- Goal 3 -->
+              <div class="goal-list-item" onclick="selectGoal(2, this)">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                  <span style="font-size:12px;font-weight:700;color:#fff;">Himalayan Solo Trip</span>
+                  <span style="background:rgba(16,185,129,0.2);color:#6ee7b7;font-size:8.5px;font-weight:600;padding:2px 8px;border-radius:999px;">On Track</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:9.5px;color:rgba(255,255,255,0.5);margin-bottom:6px;">
+                  <span>₹21,000 / ₹35,000</span>
+                  <span style="font-weight:700;color:#fff;">60%</span>
+                </div>
+                <div class="goal-progress-bar">
+                  <div class="goal-progress-fill" style="width:60%;background:#f97316;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT PANEL: Selected Goal Detail & Feasibility Sliders -->
+          <div class="panel-right">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+              <div>
+                <div style="font-size:9.5px;color:var(--theme-accent);font-weight:600;" id="goalDetailBadge">🎯 Laptop • Verified Quote</div>
+                <h3 style="font-size:17px;font-weight:700;color:#fff;margin-top:2px;" id="goalDetailTitle">Work Laptop Upgrade</h3>
+              </div>
+              <span id="goalDetailStatus" style="background:rgba(245,158,11,0.18);border:1px solid rgba(245,158,11,0.4);color:#fde68a;font-size:9.5px;font-weight:600;padding:4px 10px;border-radius:999px;">⚠ At Risk</span>
+            </div>
+
+            <!-- Formula Box -->
+            <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:12px 16px;">
+              <div style="font-size:9.5px;color:rgba(255,255,255,0.45);margin-bottom:6px;">Feasibility Formula: (Target − Saved) ÷ Remaining Months</div>
+              <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                <div>
+                  <span style="font-size:10.5px;color:rgba(255,255,255,0.55);">Required Monthly: </span>
+                  <span style="font-size:19px;font-weight:700;color:#fff;" id="goalReqMonthly">₹8,000/mo</span>
+                </div>
+                <div style="font-size:10.5px;color:rgba(255,255,255,0.55);">Progress: <strong style="color:var(--theme-accent);" id="goalDetailPct">20%</strong></div>
+              </div>
+            </div>
+
+            <!-- Planned Monthly Contribution Slider -->
+            <div class="feasibility-slider-wrap">
+              <div class="feasibility-slider-label">
+                <span>Planned Monthly Contribution</span>
+                <span class="feasibility-slider-val" id="goalPlannedVal">₹5,000/mo</span>
+              </div>
+              <input type="range" class="fn-range" id="goalPlannedSlider" min="1000" max="20000" step="500" value="5000" oninput="updateGoalFeasibility()" />
+            </div>
+
+            <!-- Remaining Deadline Slider -->
+            <div class="feasibility-slider-wrap">
+              <div class="feasibility-slider-label">
+                <span>Remaining Deadline (Months)</span>
+                <span style="font-size:12px;font-weight:700;color:#fff;" id="goalMonthsVal">12 months</span>
+              </div>
+              <input type="range" class="fn-range" id="goalMonthsSlider" min="1" max="36" step="1" value="12" oninput="updateGoalFeasibility()" />
+            </div>
+
+            <!-- Neutral Options Box -->
+            <div class="neutral-options-box">
+              <div style="font-size:11px;font-weight:700;color:#fff;margin-bottom:6px;">Neutral Options to Close the Gap</div>
+              <div style="font-size:10px;color:rgba(255,255,255,0.65);line-height:1.7;" id="goalGapOptions">
+                • Extend deadline from 12 to <strong>20 months</strong> at ₹5,000/mo.<br>
+                • Or revise monthly contribution by <strong style="color:var(--theme-accent);">+₹3,000/mo</strong>.<br>
+                • Or explore a lower-cost target option.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 5: AI ADVISOR (GROUNDED ENGINE) -->
+      <div id="view-advisor" class="view-container">
+        <div style="margin-bottom: 12px;">
+          <h3 style="font-size: 15px; font-weight: 600; color: #fff;">Grounded Financial Intelligence</h3>
+          <p style="font-size: 10px; color: var(--text-secondary);">Direct BigDecimal citations • Clear assumption &amp; caveat disclosures</p>
+        </div>
+
+        <div class="advisor-prompt-list">
+          <div class="advisor-prompt-card">
+            <div style="font-size: 11px; font-weight: 600; color: #fff;">Q: Mere expenses mein sabse bada change kya hai?</div>
+            <div style="font-size: 9.5px; color: rgba(255,255,255,0.8); margin-top: 4px; line-height: 1.4;">
+              Is month <strong>Travel &amp; Commute</strong> spending ₹5,400 hai, jo pichhle month (₹4,200) se <strong>+28.6%</strong> zyada hai. Baaki fixed commitments (Rent ₹12,000, EMI ₹4,200) stable hain.
+            </div>
+            <div style="font-size: 8.5px; color: var(--amber-accent); margin-top: 5px;">
+              Source: Category Aggregation • Caveat: Data sirf 2 months ka hai, ise early signal samjho.
+            </div>
+          </div>
+
+          <div class="advisor-prompt-card">
+            <div style="font-size: 11px; font-weight: 600; color: #fff;">Q: Agar main is month ₹5,000 extra save karun to goal par kya impact hoga?</div>
+            <div style="font-size: 9.5px; color: rgba(255,255,255,0.8); margin-top: 4px; line-height: 1.4;">
+              Agar aap ₹5,000 extra "Work Laptop Upgrade" mein daalte hain, saved amount ₹29,000 ho jayega aur required monthly saving ₹8,000 se ghatkar <strong>₹7,583/month</strong> ho jayegi. Safe-to-Spend ₹10,000 par aa jayega.
+            </div>
+            <div style="font-size: 8.5px; color: #10b981; margin-top: 5px;">
+              Source: Goal Feasibility Engine • Projection grounded on active snapshot.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 6: SETTINGS -->
+      <div id="view-settings" class="view-container">
+        <div style="margin-bottom: 12px;">
+          <h3 style="font-size: 15px; font-weight: 600; color: #fff;">Finaura Spatial System Settings</h3>
+          <p style="font-size: 10px; color: var(--text-secondary);">Privacy preferences • Bank sync configuration</p>
+        </div>
+
+        <div style="background: var(--card-surface); border: 1px solid var(--card-border); border-radius: 18px; padding: 12px 16px;">
+          <div class="settings-row">
+            <div>
+              <div style="font-size: 11px; font-weight: 600; color: #fff;">Display Currency</div>
+              <div style="font-size: 9px; color: var(--text-secondary);">Indian Rupee (₹ INR) with Lakh/Crore grouping</div>
+            </div>
+            <span style="font-size: 11px; font-weight: 600; color: var(--amber-accent);">₹ INR</span>
+          </div>
+
+          <div class="settings-row">
+            <div>
+              <div style="font-size: 11px; font-weight: 600; color: #fff;">Bank Credential Isolation</div>
+              <div style="font-size: 9px; color: var(--text-secondary);">Zero credential storage • Never stores banking passwords or UPI PINs</div>
+            </div>
+            <span style="font-size: 9.5px; color: #10b981; font-weight: 600;">Active &amp; Enforced ✓</span>
+          </div>
+
+          <div class="settings-row" style="border-bottom: none;">
+            <div>
+              <div style="font-size: 11px; font-weight: 600; color: #fff;">Statement Import Source</div>
+              <div style="font-size: 9px; color: var(--text-secondary);">HDFC Bank CSV + SBI Savings Manual Sync</div>
+            </div>
+            <span style="font-size: 9.5px; color: #38bdf8;">Sync 12m ago</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTOM FLOATING ACTION DOCK & VISIONOS RESIZING BAR -->
+      <div class="bottom-dock-wrapper">
+        <div class="dock-pill-bar">
+          <div class="dock-btn" onclick="switchView('home')" title="My Dashboard">My Dashboard</div>
+          <div class="dock-btn" onclick="switchView('overview')" title="Overview">Overview</div>
+          <div class="dock-btn" onclick="switchView('transactions')" title="Transactions">Transactions</div>
+          <div class="dock-btn" onclick="switchView('xray')" title="Decision X-Ray">Decision X-Ray</div>
+          <div class="dock-btn" onclick="switchView('goals')" title="Goals">Goals</div>
+          <div class="dock-btn" onclick="switchView('advisor')" title="AI Advisor">AI Advisor</div>
+          <div class="dock-btn" onclick="switchView('settings')" title="Settings">Settings</div>
+        </div>
+        <div class="vision-window-bar"></div>
+      </div>
+
+      <!-- 3D Holo Swipe Navigation Pill -->
+      <div class="swipe-control-pill">
+        <button class="swipe-btn" onclick="swipePrev()" title="Previous">‹</button>
+        <span id="swipeCurrentLabel" style="font-size:11px;font-weight:600;color:rgba(255,255,255,0.85);min-width:110px;text-align:center;">Home · 1/7</span>
+        <div class="swipe-indicator-dots">
+          <span class="swipe-dot active" onclick="switchView('home')"></span>
+          <span class="swipe-dot" onclick="switchView('overview')"></span>
+          <span class="swipe-dot" onclick="switchView('transactions')"></span>
+          <span class="swipe-dot" onclick="switchView('xray')"></span>
+          <span class="swipe-dot" onclick="switchView('goals')"></span>
+          <span class="swipe-dot" onclick="switchView('advisor')"></span>
+          <span class="swipe-dot" onclick="switchView('settings')"></span>
+        </div>
+        <button class="swipe-btn" onclick="swipeNext()" title="Next">›</button>
+      </div>
+
+    </div>
+
+    <!-- RIGHT DETACHED SPATIAL WINDOW (AI Review & Marketplace) -->
+    <div class="right-spatial-window">
+      <!-- Floating Glowing Iridescent Siri / AI Orb -->
+      <div class="floating-orb-badge"></div>
+
+      <div class="right-top-icons">
+        <span onclick="switchView('advisor')" style="cursor: pointer;" title="Advisor">🧠</span>
+        <span onclick="switchView('settings')" style="cursor: pointer;" title="Profile">👤</span>
+      </div>
+
+      <!-- FOCUS VIEW CONTENT: Assistant cards -->
+      <div class="focus-assistant-content" style="display: flex; flex-direction: column; gap: 9px; height: 100%;">
+        <div class="review-bubble">
+          Jane Morgan: ₹ 43.19. Approve it?<br>
+          <span style="color: #38bdf8; font-weight: 600; cursor: pointer;" onclick="alert('Transaction approved!')">Yes, Approve</span>
+        </div>
+
+        <!-- Savings Card -->
+        <div class="savings-card">
+          <div class="savings-card-title">You can save ₹ 175 on recent purchases by switching to Platinum card.</div>
+          
+          <div class="save-item-row">
+            <div class="save-item-info">
+              <img src="images/vision-pro.png" style="width: 22px; height: 16px; object-fit: contain;" alt="Vision Pro" />
+              <div>
+                <div style="font-weight: 600;">Save ₹ 150.00</div>
+                <div style="font-size: 8px; opacity: 0.5;">from ₹ 1,45,000.00</div>
+              </div>
+            </div>
+            <button class="view-btn" onclick="switchView('xray')">X-Ray &gt;</button>
+          </div>
+
+          <div class="save-item-row">
+            <div class="save-item-info">
+              <img src="images/nike-sneaker.png" style="width: 22px; height: 16px; object-fit: contain;" alt="Nike" />
+              <div>
+                <div style="font-weight: 600;">Save ₹ 25</div>
+                <div style="font-size: 8px; opacity: 0.5;">from ₹ 12,500.00</div>
+              </div>
+            </div>
+            <button class="view-btn" onclick="switchView('transactions')">View &gt;</button>
+          </div>
+
+          <button class="switch-cards-btn" onclick="alert('Cards switched! Highest cashback card set as primary.')">Switch cards</button>
+        </div>
+
+        <!-- Bill Card -->
+        <div class="bill-card">
+          Your electricity bill of ₹ 1,850 from Bescom is due in 3 days.
+        </div>
+
+        <!-- Message Input -->
+        <div class="message-input-pill">
+          <input type="text" placeholder="Ask Finaura AI..." style="background: transparent; border: none; outline: none; color: #fff; font-size: 10.5px; width: 100%;" onkeydown="if(event.key==='Enter'){alert('Finaura AI: Safe-to-Spend is ₹15,000 with ₹12,000 commitments intact.'); this.value='';}" />
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="cursor: pointer;"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+        </div>
+      </div>
+
+      <!-- PANORAMIC MODE CONTENT: Marketplace / Opportunities (Image 2) -->
+      <div class="panoramic-opportunities">
+        <div class="sub-nav-row" style="margin-top: 6px;">
+          <div class="pill-group">
+            <div class="pill-tab active">Marketplace</div>
+            <div class="pill-tab">My Products</div>
+          </div>
+        </div>
+
+        <div style="font-size: 10px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 4px;">Your Opportunities</div>
+
+        <div class="opp-card">
+          <img src="https://images.unsplash.com/photo-1516733725897-1aa73b87c8e8?auto=format&fit=crop&w=100&q=80" class="opp-img" alt="Retirement" />
+          <div>
+            <div style="font-size: 11px; font-weight: 600; color: #fff;">Retirement in 20 years</div>
+            <div style="font-size: 8.5px; color: var(--text-secondary); margin-top: 1px;">Smart SIP Growth Portfolio</div>
+            <div style="font-size: 8.5px; color: #38bdf8; font-weight: 600; margin-top: 2px;">Explore plans &gt;</div>
+          </div>
+        </div>
+
+        <div class="opp-card">
+          <img src="https://images.unsplash.com/photo-1556742049-0a67c5574f73?auto=format&fit=crop&w=100&q=80" class="opp-img" alt="Kids Account" />
+          <div>
+            <div style="font-size: 11px; font-weight: 600; color: #fff;">Account for Steve's pocket money</div>
+            <div style="font-size: 8.5px; color: var(--text-secondary); margin-top: 1px;">Zero liability teen debit</div>
+            <div style="font-size: 8.5px; color: #10b981; font-weight: 600; margin-top: 2px;">Open kid's account &gt;</div>
+          </div>
+        </div>
+
+        <div style="font-size: 10px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 4px;">Daily Perks</div>
+
+        <div class="opp-card">
+          <div class="ac-icon-wrap" style="color: #f59e0b; width: 44px; height: 44px; border-radius: 10px;">🍔</div>
+          <div>
+            <div style="font-size: 11px; font-weight: 600; color: #fff;">30% off your next Uber Eats</div>
+            <div style="font-size: 8.5px; color: var(--text-secondary);">Safe-to-Spend perk active</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    let activeEmi = 6;
+    let isINR = true;
+    let isPanoramic = false;
+
+    // ─── Customizer ───────────────────────────────────────────────
+    function toggleCustomizer() {
+      document.getElementById('customizer-panel').classList.toggle('open');
+    }
+
+    function setAccent(color, glow, muted, el) {
+      const root = document.documentElement;
+      root.style.setProperty('--theme-accent', color);
+      root.style.setProperty('--theme-accent-glow', glow);
+      root.style.setProperty('--theme-accent-muted', muted);
+      root.style.setProperty('--amber-accent', color);
+      document.querySelectorAll('.cust-swatch').forEach(s => s.classList.remove('active'));
+      if (el) el.classList.add('active');
+      // Refresh accent-color on sliders
+      document.querySelectorAll('.cust-slider').forEach(s => s.style.accentColor = color);
+    }
+
+    function setBlur(val) {
+      document.documentElement.style.setProperty('--theme-glass-blur', val + 'px');
+      document.getElementById('blurVal').textContent = val + 'px';
+      document.querySelectorAll('.main-spatial-window, .right-spatial-window, .left-spatial-window, .side-dock-capsule, .top-floating-navbar, .dock-pill-bar')
+        .forEach(el => { el.style.backdropFilter = `blur(${val}px) saturate(210%) brightness(112%)`; el.style.webkitBackdropFilter = el.style.backdropFilter; });
+    }
+
+    function setRadius(val) {
+      document.documentElement.style.setProperty('--theme-card-radius', val + 'px');
+      document.getElementById('radiusVal').textContent = val + 'px';
+      document.querySelectorAll('.account-box, .highlight-card, .tx-card, .goal-card, .savings-card, .bill-card, .advisor-prompt-card, .commitment-row, .monthly-tile, .sts-hero-card, .hi-aarav-panel, .commitments-card, .goals-card')
+        .forEach(el => el.style.borderRadius = val + 'px');
+    }
+
+    const bgPresets = {
+      dark:  'radial-gradient(ellipse 70% 45% at 50% 100%, rgba(249,115,22,0.28) 0%, transparent 60%), url("images/room-bg.jpg") center/cover no-repeat, linear-gradient(180deg,#090a10 0%,#050608 100%)',
+      warm:  'radial-gradient(ellipse 70% 45% at 50% 100%, rgba(249,115,22,0.38) 0%, transparent 60%), url("images/room-bg.jpg") center/cover no-repeat, linear-gradient(180deg,#120804 0%,#080504 100%)',
+      navy:  'radial-gradient(ellipse 70% 45% at 50% 100%, rgba(56,189,248,0.2) 0%, transparent 60%), url("images/room-bg.jpg") center/cover no-repeat, linear-gradient(180deg,#06091a 0%,#030510 100%)',
+      amoled:'linear-gradient(180deg,#000000 0%,#000000 100%)',
+    };
+
+    function setBg(key, el) {
+      document.querySelector('.room-backdrop').style.background = bgPresets[key];
+      document.querySelectorAll('.cust-theme-btn').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    function toggleOrbits(el) {
+      el.classList.toggle('on');
+      const on = el.classList.contains('on');
+      document.querySelectorAll('.gauge-hollow-spin, .hollow-rotating-orbit, .floating-orb-badge::after')
+        .forEach(o => o.style.animationPlayState = on ? 'running' : 'paused');
+      document.querySelectorAll('.gauge-hollow-spin, .hollow-rotating-orbit')
+        .forEach(o => o.style.display = on ? '' : 'none');
+    }
+
+    function toggleFire(el) {
+      el.classList.toggle('on');
+      document.querySelector('.fireplace-glow').style.display = el.classList.contains('on') ? '' : 'none';
+    }
+
+    function toggleSheen(el) {
+      el.classList.toggle('on');
+      const on = el.classList.contains('on');
+      document.querySelectorAll('.main-spatial-window, .left-spatial-window, .right-spatial-window')
+        .forEach(w => w.style.setProperty('--sheen', on ? '1' : '0'));
+    }
+
+    function resetCustomizer() {
+      setAccent('#f97316','rgba(249,115,22,0.35)','rgba(249,115,22,0.15)', document.querySelectorAll('.cust-swatch')[0]);
+      document.getElementById('blurSlider').value = 52; setBlur(52);
+      document.getElementById('radiusSlider').value = 18; setRadius(18);
+      setBg('dark', document.querySelectorAll('.cust-theme-btn')[0]);
+      ['toggleOrbits','toggleFire','toggleSheen'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el.classList.contains('on')) el.classList.add('on');
+      });
+      document.getElementById('brandNameInput').value = 'FINAURA';
+      document.querySelectorAll('.brand-text-span').forEach(el => el.textContent = 'FINAURA');
+    }
+
+    // ─── 3D Holo Stack & Swipe View Switching ──────────────────────
+    const viewOrder = ['home', 'overview', 'transactions', 'xray', 'goals', 'advisor', 'settings'];
+    let currentViewIndex = 0;
+
+    function switchView(viewName, direction) {
+      const newIndex = viewOrder.indexOf(viewName);
+      if (newIndex === -1) return;
+
+      const prevIndex = currentViewIndex;
+      currentViewIndex = newIndex;
+
+      const mainWin = document.querySelector('.main-spatial-window');
+      if (mainWin) {
+        mainWin.classList.add('swipe-holo-aura');
+        setTimeout(() => mainWin.classList.remove('swipe-holo-aura'), 450);
+      }
+
+      document.querySelectorAll('.view-container').forEach(el => {
+        el.classList.remove('active');
+        el.style.transform = '';
+        el.style.opacity = '';
+        el.style.filter = '';
+      });
+
+      const target = document.getElementById('view-' + viewName);
+      if (target) {
+        target.classList.add('active');
+        // Holo depth glide animation
+        const slideDirection = direction || (newIndex > prevIndex ? 'left' : 'right');
+        const startX = slideDirection === 'left' ? '40px' : '-40px';
+        const startRot = slideDirection === 'left' ? '-6deg' : '6deg';
+        
+        target.style.transform = `translateX(${startX}) translateZ(-60px) rotateY(${startRot}) scale(0.96)`;
+        target.style.opacity = '0.6';
+        target.style.filter = 'blur(4px)';
+
+        requestAnimationFrame(() => {
+          target.style.transition = 'all 0.4s cubic-bezier(0.16, 1, 0.3, 1)';
+          target.style.transform = 'translateX(0) translateZ(0) rotateY(0deg) scale(1)';
+          target.style.opacity = '1';
+          target.style.filter = 'blur(0px)';
+        });
+      }
+
+      // Update dock active icon
+      const icons = document.querySelectorAll('.side-dock-capsule .dock-icon-btn');
+      icons.forEach(btn => btn.classList.remove('active'));
+      if (icons[currentViewIndex]) {
+        icons[currentViewIndex].classList.add('active');
+      }
+
+      // Update swipe navigation indicator
+      updateSwipeIndicator();
+    }
+
+    function swipeNext() {
+      const nextIndex = (currentViewIndex + 1) % viewOrder.length;
+      switchView(viewOrder[nextIndex], 'left');
+    }
+
+    function swipePrev() {
+      const prevIndex = (currentViewIndex - 1 + viewOrder.length) % viewOrder.length;
+      switchView(viewOrder[prevIndex], 'right');
+    }
+
+    function updateSwipeIndicator() {
+      const label = document.getElementById('swipeCurrentLabel');
+      if (label) {
+        const titles = ['Home', 'Overview', 'Transactions', 'Decision X-Ray', 'Goal Intelligence', 'AI Advisor', 'Settings'];
+        label.textContent = `${titles[currentViewIndex]} · ${currentViewIndex + 1}/${viewOrder.length}`;
+      }
+      document.querySelectorAll('.swipe-dot').forEach((dot, idx) => {
+        dot.classList.toggle('active', idx === currentViewIndex);
+      });
+    }
+
+    // Touch & Mouse Drag Swipe Gesture Engine
+    (function initSwipeGestures() {
+      const targetEl = document.querySelector('.main-spatial-window');
+      if (!targetEl) return;
+
+      let startX = 0, startY = 0, isDragging = false;
+
+      // Touch events (Mobile & iPad swipe)
+      targetEl.addEventListener('touchstart', e => {
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+      }, { passive: true });
+
+      targetEl.addEventListener('touchend', e => {
+        const deltaX = e.changedTouches[0].clientX - startX;
+        const deltaY = e.changedTouches[0].clientY - startY;
+        if (Math.abs(deltaX) > 45 && Math.abs(deltaX) > Math.abs(deltaY)) {
+          if (deltaX < 0) swipeNext();
+          else swipePrev();
+        }
+      }, { passive: true });
+
+      // Mouse drag swipe (Desktop)
+      targetEl.addEventListener('mousedown', e => {
+        if (e.target.closest('input, button, select, a, textarea')) return;
+        isDragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+      });
+
+      window.addEventListener('mouseup', e => {
+        if (!isDragging) return;
+        isDragging = false;
+        const deltaX = e.clientX - startX;
+        const deltaY = e.clientY - startY;
+        if (Math.abs(deltaX) > 50 && Math.abs(deltaX) > Math.abs(deltaY)) {
+          if (deltaX < 0) swipeNext();
+          else swipePrev();
+        }
+      });
+    })();
+
+    // ─── Panoramic Mode ────────────────────────────────────────────
+    function togglePanoramicMode() {
+      isPanoramic = !isPanoramic;
+      document.body.classList.toggle('panoramic-mode', isPanoramic);
+      document.getElementById('modeLabel').textContent = isPanoramic ? 'Focus Window' : 'Panoramic 3D';
+    }
+
+    // ─── Currency Toggle ───────────────────────────────────────────
+    function toggleCurrency() {
+      isINR = !isINR;
+      document.getElementById('currSymbol').textContent = isINR ? '₹ INR' : '$ USD';
+      const sym = isINR ? '₹ ' : '$ ';
+      const f = isINR ? 1 : 0.012;
+      const vals = {
+        topNavBalance:    isINR ? '₹ 40,000.00' : '$ 370,748.01',
+        cardSafeToSpend:  isINR ? '₹ 15,000.00' : '$ 33,003.90',
+        cardCommitments:  isINR ? '₹ 12,000.00' : '$ 47,912.37',
+        cardBuffer:       isINR ? '₹ 5,000.00'  : '$ 14,221.34',
+        txAppleAmount:    isINR ? '- ₹ 1,45,000.00' : '- $ 3,500.00',
+        txNikeAmount:     isINR ? '- ₹ 12,500.00' : '- $ 305.00',
+        txCarAmount:      isINR ? '- ₹ 42,000.00' : '- $ 712.43',
+        leftTotalAsset:   isINR ? '₹ 1,92,07,912.00' : '$ 1,920,791.20',
+        leftPhysicalAsset:isINR ? '₹ 1,00,00,000.00' : '$ 1,000,000.00',
+      };
+      Object.entries(vals).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      });
+      updateXRay();
+    }
+
+    // ─── Decision X-Ray Engine (Interactive Matching Screenshot) ─────────────────
+    let xrayEmiMonths = 0; // 0 = One-time
+
+    function setEmi(months, el) {
+      xrayEmiMonths = months;
+      document.querySelectorAll('.payment-pill').forEach(p => p.classList.remove('active'));
+      if (el) el.classList.add('active');
+      updateXRay();
+    }
+
+    function updateXRay() {
+      const slider = document.getElementById('xraySlider');
+      if (!slider) return;
+      const amount = parseInt(slider.value, 10);
+      const nameInput = document.getElementById('xrayPurchaseName');
+      const purchaseName = nameInput ? nameInput.value || 'Planned Purchase' : 'Planned Purchase';
+
+      // Update amount display
+      const amountDisp = document.getElementById('xrayAmountDisplay');
+      if (amountDisp) amountDisp.textContent = '₹' + amount.toLocaleString('en-IN');
+
+      // Calculate monthly outflow
+      const monthlyOutflow = xrayEmiMonths > 0 ? Math.round(amount / xrayEmiMonths) : amount;
+
+      // Available funds: initial 40,000
+      const availBefore = 40000;
+      const availAfter = availBefore - monthlyOutflow;
+      const availEl = document.getElementById('xrayAvailAfter');
+      if (availEl) {
+        availEl.textContent = (availAfter < 0 ? '-₹' : '₹') + Math.abs(availAfter).toLocaleString('en-IN');
+        availEl.className = 'impact-stat-after' + (availAfter >= 0 ? ' positive' : '');
+      }
+
+      // Safe-to-Spend: initial 15,000
+      const safeBefore = 15000;
+      const safeAfter = safeBefore - monthlyOutflow;
+      const safeEl = document.getElementById('xrayNewSafe');
+      if (safeEl) {
+        safeEl.textContent = (safeAfter < 0 ? '-₹' : '₹') + Math.abs(safeAfter).toLocaleString('en-IN');
+        safeEl.className = 'impact-stat-after' + (safeAfter >= 0 ? ' positive' : '');
+      }
+
+      // Buffer: initial 5,000
+      const bufBefore = 5000;
+      let bufAfter = bufBefore;
+      if (safeAfter < 0) {
+        bufAfter = Math.max(0, bufBefore + safeAfter);
+      }
+      const bufEl = document.getElementById('xrayBufferStatus');
+      if (bufEl) {
+        bufEl.textContent = '₹' + bufAfter.toLocaleString('en-IN');
+        bufEl.style.color = bufAfter === 0 ? '#ef4444' : (bufAfter < bufBefore ? '#facc15' : '#10b981');
+      }
+
+      // Strain badge
+      const badge = document.getElementById('xrayStrainBadge');
+      if (badge) {
+        if (safeAfter < 0 || bufAfter < bufBefore) {
+          badge.style.display = 'inline-flex';
+          badge.textContent = '⚠ Buffer / Budget Strain';
+          badge.style.background = 'rgba(239,68,68,0.15)';
+          badge.style.borderColor = 'rgba(239,68,68,0.35)';
+          badge.style.color = '#fca5a5';
+        } else {
+          badge.style.display = 'inline-flex';
+          badge.textContent = '✓ Healthy Runway';
+          badge.style.background = 'rgba(16,185,129,0.15)';
+          badge.style.borderColor = 'rgba(16,185,129,0.35)';
+          badge.style.color = '#6ee7b7';
+        }
+      }
+
+      // Alternatives
+      const altWait = document.getElementById('xrayAltWait');
+      if (altWait) altWait.textContent = 'Save ₹' + Math.round(amount / 3).toLocaleString('en-IN') + '/mo — keeps buffer intact.';
+      
+      const altLower = document.getElementById('xrayAltLower');
+      if (altLower) altLower.textContent = 'Option at ₹' + Math.round(amount * 0.75).toLocaleString('en-IN') + ' saves ₹' + Math.round(amount * 0.25).toLocaleString('en-IN') + '.';
+
+      const goalDelay = document.getElementById('xrayGoalDelay');
+      if (goalDelay) {
+        const delayMos = Math.max(1, Math.round(monthlyOutflow / 5000));
+        goalDelay.textContent = `${purchaseName} goal shifts by ~${delayMos} month(s).`;
+      }
+
+      // Confirm button text
+      const confirmBtn = document.getElementById('xrayConfirmBtn');
+      if (confirmBtn) confirmBtn.textContent = `Confirm & Record (₹${amount.toLocaleString('en-IN')})`;
+    }
+
+    function confirmXRay() {
+      const slider = document.getElementById('xraySlider');
+      const amount = slider ? parseInt(slider.value, 10) : 60000;
+      const nameInput = document.getElementById('xrayPurchaseName');
+      const name = nameInput ? nameInput.value || 'Work Laptop' : 'Work Laptop';
+      alert(`Simulation confirmed: "${name}" for ₹${amount.toLocaleString('en-IN')} has been logged to your audit trail.`);
+    }
+
+    // ─── Goal Intelligence Logic ──────────────────────────────────
+    const goalsData = [
+      {
+        badge: '🎯 Laptop • Verified Quote',
+        title: 'Work Laptop Upgrade',
+        status: 'At Risk',
+        statusColor: '#fde68a',
+        statusBg: 'rgba(245,158,11,0.2)',
+        target: 120000,
+        saved: 24000,
+        planned: 5000,
+        months: 12
+      },
+      {
+        badge: '🛡️ Buffer • 3 Months Runway',
+        title: 'Emergency Buffer (3 mo)',
+        status: 'On Track',
+        statusColor: '#6ee7b7',
+        statusBg: 'rgba(16,185,129,0.2)',
+        target: 90000,
+        saved: 67500,
+        planned: 8000,
+        months: 3
+      },
+      {
+        badge: '🏔️ Travel • Zero Forex',
+        title: 'Himalayan Solo Trip',
+        status: 'On Track',
+        statusColor: '#6ee7b7',
+        statusBg: 'rgba(16,185,129,0.2)',
+        target: 35000,
+        saved: 21000,
+        planned: 3500,
+        months: 4
+      }
+    ];
+
+    let activeGoalIndex = 0;
+
+    function selectGoal(index, el) {
+      activeGoalIndex = index;
+      document.querySelectorAll('.goal-list-item').forEach(item => item.classList.remove('active'));
+      if (el) el.classList.add('active');
+      const g = goalsData[index];
+      if (!g) return;
+
+      document.getElementById('goalDetailBadge').textContent = g.badge;
+      document.getElementById('goalDetailTitle').textContent = g.title;
+      const statusEl = document.getElementById('goalDetailStatus');
+      statusEl.textContent = (g.status === 'At Risk' ? '⚠ ' : '✓ ') + g.status;
+      statusEl.style.color = g.statusColor;
+      statusEl.style.background = g.statusBg;
+
+      const pct = Math.round((g.saved / g.target) * 100);
+      document.getElementById('goalDetailPct').textContent = pct + '%';
+
+      document.getElementById('goalPlannedSlider').value = g.planned;
+      document.getElementById('goalMonthsSlider').value = g.months;
+      updateGoalFeasibility();
+    }
+
+    function updateGoalFeasibility() {
+      const g = goalsData[activeGoalIndex];
+      if (!g) return;
+
+      const planned = parseInt(document.getElementById('goalPlannedSlider').value, 10);
+      const months = parseInt(document.getElementById('goalMonthsSlider').value, 10);
+
+      document.getElementById('goalPlannedVal').textContent = '₹' + planned.toLocaleString('en-IN') + '/mo';
+      document.getElementById('goalMonthsVal').textContent = months + ' months';
+
+      const remaining = g.target - g.saved;
+      const reqMonthly = Math.round(remaining / Math.max(1, months));
+      document.getElementById('goalReqMonthly').textContent = '₹' + reqMonthly.toLocaleString('en-IN') + '/mo';
+
+      const gap = reqMonthly - planned;
+      const gapOptionsEl = document.getElementById('goalGapOptions');
+      if (gap > 0) {
+        const extMonths = Math.ceil(remaining / planned);
+        gapOptionsEl.innerHTML = `
+          • Extend deadline from ${months} to <strong>${extMonths} months</strong> at ₹${planned.toLocaleString('en-IN')}/mo.<br>
+          • Or revise monthly contribution by <strong style="color:var(--theme-accent);">+₹${gap.toLocaleString('en-IN')}/mo</strong>.<br>
+          • Or explore a lower-cost target option.
+        `;
+      } else {
+        gapOptionsEl.innerHTML = `
+          • Goal is <strong style="color:#10b981;">Fully Funded</strong> at current plan!<br>
+          • Surplus of <strong>₹${Math.abs(gap).toLocaleString('en-IN')}/mo</strong> can flow to Emergency Buffer.<br>
+          • Projected completion on schedule in ${months} months.
+        `;
+      }
+    }
+
+    // ─── Transactions Ledger (Add & Filter) ────────────────────────
+    let totalLedgerCount = 6;
+
+    function addNewTransaction() {
+      const desc = document.getElementById('newTxDesc').value.trim();
+      const amount = parseFloat(document.getElementById('newTxAmount').value);
+      const type = document.getElementById('newTxType').value;
+      const cat = document.getElementById('newTxCategory').value;
+
+      if (!desc || isNaN(amount) || amount <= 0) {
+        alert('Please enter a valid description and amount.');
+        return;
+      }
+
+      totalLedgerCount++;
+      document.getElementById('ledgerCountTitle').textContent = `Ledger (${totalLedgerCount})`;
+
+      const isInc = type.toLowerCase() === 'income';
+      const typeClass = isInc ? 'type-income' : (type.toLowerCase() === 'transfer' ? 'type-transfer' : 'type-expense');
+      const amtClass = isInc ? 'income' : 'expense';
+      const amtSign = isInc ? '+₹' : '₹';
+
+      const row = document.createElement('div');
+      row.className = 'ledger-row tx-ledger-item';
+      row.setAttribute('data-type', type.toLowerCase());
+      row.innerHTML = `
+        <div class="ledger-row-left">
+          <div class="ledger-row-name">
+            ${desc}
+            <span class="ledger-type-pill ${typeClass}">${type}</span>
+          </div>
+          <div class="ledger-row-meta">
+            <span>Today • ${cat} • Audit Logged</span>
+          </div>
+        </div>
+        <div class="ledger-amount ${amtClass}">${amtSign}${amount.toLocaleString('en-IN')}</div>
+      `;
+
+      const list = document.getElementById('ledgerListContainer');
+      list.insertBefore(row, list.firstChild);
+
+      // Reset form
+      document.getElementById('newTxDesc').value = '';
+      document.getElementById('newTxAmount').value = '';
+    }
+
+    function searchLedger(query) {
+      const q = query.toLowerCase().trim();
+      document.querySelectorAll('.ledger-row').forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(q) ? 'flex' : 'none';
+      });
+    }
+
+    function filterTx(type, el) {
+      document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+      if (el) el.classList.add('active');
+      document.querySelectorAll('.ledger-row').forEach(item => {
+        if (type === 'all' || item.getAttribute('data-type') === type) {
+          item.style.display = 'flex';
+        } else {
+          item.style.display = 'none';
+        }
+      });
+    }
+
+    // ─── Keyboard Shortcuts ────────────────────────────────────────
+    window.addEventListener('keydown', e => {
+      if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'SELECT') return;
+      if (e.key === 'p' || e.key === 'P') togglePanoramicMode();
+      if (e.key === 'c' || e.key === 'C') toggleCustomizer();
+      if (e.key === 'h' || e.key === 'H') switchView('home');
+      if (e.key === 'x' || e.key === 'X') switchView('xray');
+      if (e.key === 'g' || e.key === 'G') switchView('goals');
+      if (e.key === 't' || e.key === 'T') switchView('transactions');
+    });
+
+    // Initialize state
+    updateXRay();
+    updateGoalFeasibility();
+    switchView('home');
+  </script>
+
+</body>
+</html>

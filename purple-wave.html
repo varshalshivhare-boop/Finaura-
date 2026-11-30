@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: #05040a;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body class="bg-[#05040a] text-white select-none">
+  <div class="relative w-full h-[420px] rounded-2xl overflow-hidden border border-white/10 shadow-2xl">
+    <!-- Overlay Header -->
+    <div class="absolute top-3 left-4 right-4 z-20 flex items-center justify-between pointer-events-none">
+      <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/50 backdrop-blur-md border border-white/15">
+        <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_10px_#38bdf8] animate-pulse"></span>
+        <span class="text-xs font-semibold tracking-wider text-slate-200">UXDA BLUE FUMES &amp; PURPLE WAVES</span>
+      </div>
+      <div class="flex items-center gap-2 pointer-events-auto">
+        <button id="btnSpeed" class="text-[11px] font-medium px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-cyan-300 transition-all">
+          Speed: 1x
+        </button>
+      </div>
+    </div>
+
+    <!-- Canvas -->
+    <canvas id="fumeCanvas"></canvas>
+
+    <!-- Bottom Controls & Hint -->
+    <div class="absolute bottom-3 left-4 right-4 z-20 flex items-center justify-between text-[11px] text-white/50 pointer-events-none">
+      <span>Flowing volumetric vapor with electric cyan crests &amp; purple depths</span>
+      <span class="text-cyan-400/80 font-mono">60 FPS • Real-time Canvas</span>
+    </div>
+  </div>
+
+<script>
+  const canvas = document.getElementById('fumeCanvas');
+  const ctx = canvas.getContext('2d');
+  let speedMultiplier = 1;
+
+  document.getElementById('btnSpeed').addEventListener('click', () => {
+    if (speedMultiplier === 1) {
+      speedMultiplier = 1.6;
+      document.getElementById('btnSpeed').textContent = 'Speed: 1.6x';
+    } else if (speedMultiplier === 1.6) {
+      speedMultiplier = 0.5;
+      document.getElementById('btnSpeed').textContent = 'Speed: 0.5x';
+    } else {
+      speedMultiplier = 1;
+      document.getElementById('btnSpeed').textContent = 'Speed: 1x';
+    }
+  });
+
+  function resize() {
+    canvas.width = canvas.parentElement.clientWidth;
+    canvas.height = canvas.parentElement.clientHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // Floating fume particles (billowing vapor wisps)
+  const particles = [];
+  const PARTICLE_COUNT = 65;
+
+  for (let i = 0; i < PARTICLE_COUNT; i++) {
+    particles.push({
+      x: Math.random() * 1200,
+      y: 180 + Math.random() * 200,
+      vx: 0.4 + Math.random() * 0.8,
+      vy: -0.2 - Math.random() * 0.5,
+      radius: 20 + Math.random() * 45,
+      alpha: 0.05 + Math.random() * 0.2,
+      baseAlpha: 0.05 + Math.random() * 0.2,
+      color: Math.random() > 0.45 ? 'cyan' : 'purple',
+      phase: Math.random() * Math.PI * 2
+    });
+  }
+
+  // 6 Volumetric wave ribbons combining Electric Blue Fumes + Deep Purple
+  const waves = [
+    {
+      baseY: 0.50,
+      amp: 55,
+      freq: 0.0022,
+      speed: 0.012,
+      thickness: 100,
+      strokeColor: 'rgba(56, 189, 248, 0.95)', // Bright electric cyan
+      crestGlow: '#38bdf8',
+      stops: [
+        [0, 'rgba(56, 189, 248, 0.45)'],
+        [0.35, 'rgba(37, 99, 235, 0.28)'],
+        [0.75, 'rgba(124, 58, 237, 0.15)'],
+        [1, 'rgba(10, 5, 25, 0)']
+      ]
+    },
+    {
+      baseY: 0.56,
+      amp: 68,
+      freq: 0.0016,
+      speed: 0.008,
+      thickness: 130,
+      strokeColor: 'rgba(96, 165, 250, 0.85)', // Electric soft blue
+      crestGlow: '#60a5fa',
+      stops: [
+        [0, 'rgba(96, 165, 250, 0.40)'],
+        [0.45, 'rgba(79, 70, 229, 0.22)'],
+        [0.85, 'rgba(139, 92, 246, 0.12)'],
+        [1, 'rgba(5, 3, 15, 0)']
+      ]
+    },
+    {
+      baseY: 0.44,
+      amp: 45,
+      freq: 0.0028,
+      speed: 0.015,
+      thickness: 80,
+      strokeColor: 'rgba(6, 182, 212, 0.9)', // Deep cyan fume
+      crestGlow: '#06b6d4',
+      stops: [
+        [0, 'rgba(6, 182, 212, 0.35)'],
+        [0.5, 'rgba(59, 130, 246, 0.18)'],
+        [1, 'rgba(20, 10, 40, 0)']
+      ]
+    },
+    {
+      baseY: 0.62,
+      amp: 75,
+      freq: 0.0013,
+      speed: 0.006,
+      thickness: 150,
+      strokeColor: 'rgba(192, 132, 252, 0.85)', // Purple fume ridge
+      crestGlow: '#c084fc',
+      stops: [
+        [0, 'rgba(192, 132, 252, 0.45)'],
+        [0.5, 'rgba(126, 34, 206, 0.25)'],
+        [1, 'rgba(15, 5, 35, 0)']
+      ]
+    },
+    {
+      baseY: 0.38,
+      amp: 40,
+      freq: 0.0020,
+      speed: 0.010,
+      thickness: 75,
+      strokeColor: 'rgba(147, 197, 253, 0.75)', // Wispy light blue
+      crestGlow: '#93c5fd',
+      stops: [
+        [0, 'rgba(147, 197, 253, 0.3)'],
+        [0.6, 'rgba(99, 102, 241, 0.15)'],
+        [1, 'rgba(10, 5, 20, 0)']
+      ]
+    }
+  ];
+
+  let t = 0;
+
+  function render() {
+    const w = canvas.width;
+    const h = canvas.height;
+
+    // Background deep dark space gradient with vignette
+    const bg = ctx.createRadialGradient(w * 0.5, h * 0.45, 60, w * 0.5, h * 0.45, Math.max(w, h));
+    bg.addColorStop(0, '#120b24');
+    bg.addColorStop(0.45, '#0a0618');
+    bg.addColorStop(1, '#030206');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    t += 1 * speedMultiplier;
+
+    // 1. Draw floating billowing vapor fume particles
+    particles.forEach(p => {
+      p.x += p.vx * speedMultiplier;
+      p.y += (p.vy + Math.sin(t * 0.02 + p.phase) * 0.3) * speedMultiplier;
+      p.phase += 0.015;
+
+      if (p.x - p.radius > w) p.x = -p.radius;
+      if (p.y + p.radius < 0) p.y = h + p.radius;
+
+      ctx.save();
+      const pGrad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius);
+      if (p.color === 'cyan') {
+        pGrad.addColorStop(0, `rgba(56, 189, 248, ${p.alpha * 0.6})`);
+        pGrad.addColorStop(0.5, `rgba(37, 99, 235, ${p.alpha * 0.3})`);
+        pGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      } else {
+        pGrad.addColorStop(0, `rgba(192, 132, 252, ${p.alpha * 0.5})`);
+        pGrad.addColorStop(0.5, `rgba(126, 34, 206, ${p.alpha * 0.25})`);
+        pGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      }
+      ctx.fillStyle = pGrad;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    // 2. Draw layered volumetric wave ribbons
+    waves.forEach((wv, idx) => {
+      ctx.save();
+      const midY = h * wv.baseY;
+      const step = 8;
+      const points = [];
+
+      for (let x = 0; x <= w + step; x += step) {
+        const a1 = x * wv.freq + t * wv.speed + idx;
+        const a2 = x * (wv.freq * 0.65) - t * (wv.speed * 0.8) + (idx * 2.2);
+        const a3 = x * (wv.freq * 1.6) + t * (wv.speed * 0.5);
+        const y = midY + Math.sin(a1) * (wv.amp * 0.6) + Math.cos(a2) * (wv.amp * 0.35) + Math.sin(a3) * (wv.amp * 0.12);
+        points.push({ x, y });
+      }
+
+      // Fill ribbon body
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, points[0].y);
+      for (let i = 1; i < points.length; i++) {
+        ctx.lineTo(points[i].x, points[i].y);
+      }
+      for (let i = points.length - 1; i >= 0; i--) {
+        const botY = points[i].y + wv.thickness + Math.sin(points[i].x * 0.003 + t * 0.007) * 22;
+        ctx.lineTo(points[i].x, botY);
+      }
+      ctx.closePath();
+
+      const grad = ctx.createLinearGradient(0, midY - wv.amp, 0, midY + wv.thickness + 40);
+      wv.stops.forEach(([pos, col]) => grad.addColorStop(pos, col));
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Glowing top crest line (electric vapor ridge)
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, points[0].y);
+      for (let i = 1; i < points.length; i++) {
+        ctx.lineTo(points[i].x, points[i].y);
+      }
+      ctx.strokeStyle = wv.strokeColor;
+      ctx.lineWidth = 2.2;
+      ctx.shadowColor = wv.crestGlow;
+      ctx.shadowBlur = 24;
+      ctx.stroke();
+
+      ctx.restore();
+    });
+
+    requestAnimationFrame(render);
+  }
+
+  render();
+</script>
+</body>
+</html>

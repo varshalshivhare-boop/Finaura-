@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Finaura Luxury Ambient Concepts Studio — VisionOS Spatial Banking</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: #030407;
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+    }
+
+    /* Spatial Glassmorphism */
+    .spatial-glass-card {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(20, 24, 38, 0.55) 45%, rgba(10, 13, 22, 0.72) 100%);
+      backdrop-filter: blur(48px) saturate(190%) brightness(108%);
+      -webkit-backdrop-filter: blur(48px) saturate(190%) brightness(108%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 
+        0 40px 100px -20px rgba(0, 0, 0, 0.85),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.35),
+        inset 0 -1.5px 2px rgba(0, 0, 0, 0.45);
+      transition: transform 0.15s ease-out, box-shadow 0.25s ease;
+      transform-style: preserve-3d;
+    }
+
+    .sub-panel {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(20px);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
+    }
+
+    /* Concept selector pill active state */
+    .concept-btn.active {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.5);
+      color: #fff;
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.15);
+    }
+
+    /* Toggle pill switch */
+    .toggle-pill.active {
+      background: #10b981;
+      border-color: #34d399;
+    }
+  </style>
+</head>
+<body class="relative min-h-screen select-none">
+
+  <!-- Ambient Dynamic Canvas (Background Layer) -->
+  <canvas id="ambientCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <!-- Top Floating Experience Control Bar -->
+  <header class="fixed top-4 left-6 right-6 z-40 flex items-center justify-between gap-4 p-2.5 px-5 rounded-2xl bg-[#090b14]/80 backdrop-blur-2xl border border-white/15 shadow-2xl">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-500 to-indigo-600 flex items-center justify-center font-bold text-xs tracking-wider shadow-lg shadow-amber-500/20">
+        FN
+      </div>
+      <div>
+        <div class="text-xs font-bold tracking-widest text-white/90">FINAURA SPATIAL STUDIO</div>
+        <div class="text-[10px] text-white/50">Luxury Background & Polish Preview</div>
+      </div>
+    </div>
+
+    <!-- Background Concept Toggles -->
+    <div class="flex items-center gap-1.5 p-1 rounded-full bg-black/60 border border-white/10">
+      <button class="concept-btn active px-3.5 py-1.5 rounded-full text-xs font-semibold text-white/80 hover:text-white transition-all flex items-center gap-1.5" onclick="setConcept('silk-aurora', this)">
+        <span>🌌</span> Velvet Silk Dunes
+      </button>
+      <button class="concept-btn px-3.5 py-1.5 rounded-full text-xs font-medium text-white/60 hover:text-white transition-all flex items-center gap-1.5" onclick="setConcept('liquid-mesh', this)">
+        <span>🌊</span> Liquid Wealth Caustics
+      </button>
+      <button class="concept-btn px-3.5 py-1.5 rounded-full text-xs font-medium text-white/60 hover:text-white transition-all flex items-center gap-1.5" onclick="setConcept('constellation', this)">
+        <span>✨</span> Neural Financial Mesh
+      </button>
+      <button class="concept-btn px-3.5 py-1.5 rounded-full text-xs font-medium text-white/60 hover:text-white transition-all flex items-center gap-1.5" onclick="setConcept('obsidian-hearth', this)">
+        <span>🔥</span> Obsidian Hearth
+      </button>
+    </div>
+
+    <!-- Extra Polish Feature Toggles -->
+    <div class="flex items-center gap-3">
+      <button id="parallaxToggle" class="px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 hover:bg-emerald-500/30 transition-all flex items-center gap-1.5" onclick="toggleParallax()">
+        <span>👁️</span> 3D Tilt: ON
+      </button>
+      <button id="audioToggle" class="px-3 py-1.5 rounded-full text-xs font-medium bg-white/10 text-white/70 border border-white/20 hover:text-white transition-all flex items-center gap-1.5" onclick="toggleSpatialAudio()">
+        <span>🔊</span> Vision Sound: ON
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Viewport Preview Area -->
+  <main class="relative z-10 pt-28 pb-16 px-6 max-w-6xl mx-auto flex flex-col items-center justify-center min-h-screen">
+    
+    <!-- Spatial Card Container with 3D Perspective -->
+    <div id="cardContainer" class="w-full max-w-4xl" style="perspective: 1200px;">
+      
+      <!-- Finaura Glass Plate Dashboard (Real User Metrics) -->
+      <div id="spatialCard" class="spatial-glass-card rounded-[32px] p-8 transition-transform duration-100 ease-out">
+        
+        <!-- Top Window Header Bar -->
+        <div class="flex items-center justify-between pb-5 border-b border-white/10">
+          <div class="flex items-center gap-3">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#10b981]"></span>
+            <div>
+              <div class="text-xs font-bold tracking-widest text-white/80">FINAURA SPATIAL OS</div>
+              <div class="text-[11px] text-white/40">Aarav Patel · Wealth Operating System</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="text-right">
+              <div class="text-[10px] uppercase tracking-wider text-white/40 font-medium">Net Liquidity</div>
+              <div class="text-lg font-bold tabular-nums text-white">₹ 40,000.00</div>
+            </div>
+            <div class="w-8 h-8 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-xs">
+              AP
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-Column Executive Grid -->
+        <div class="grid grid-cols-12 gap-5 mt-6">
+          
+          <!-- Col 1: Safe-to-Spend Hero (5 cols) -->
+          <div class="col-span-5 sub-panel rounded-2xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold tracking-widest uppercase text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/30">
+                  Safe-To-Spend
+                </span>
+                <span class="text-[11px] text-white/40">Until 5 Dec</span>
+              </div>
+              <div class="text-4xl font-extrabold text-white mt-4 tracking-tight tabular-nums">
+                ₹ 15,000
+              </div>
+              <div class="text-xs text-white/60 mt-1">
+                Zero-risk unallocated balance for discretionary lifestyle spending.
+              </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-white/10 space-y-2.5 text-xs">
+              <div class="flex justify-between text-white/70">
+                <span>Fixed Commitments:</span>
+                <span class="font-semibold text-cyan-300">₹ 12,000</span>
+              </div>
+              <div class="flex justify-between text-white/70">
+                <span>Emergency Buffer:</span>
+                <span class="font-semibold text-amber-300">₹ 13,000</span>
+              </div>
+              <div class="w-full bg-white/10 h-1.5 rounded-full overflow-hidden mt-2">
+                <div class="bg-gradient-to-r from-emerald-400 to-cyan-400 h-full rounded-full" style="width: 37.5%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Col 2: Decision X-Ray & KPIs (4 cols) -->
+          <div class="col-span-4 space-y-4">
+            <!-- Decision X-Ray Mini -->
+            <div class="sub-panel rounded-2xl p-4 cursor-pointer hover:border-amber-400/40 transition-all" onclick="playClickSound()">
+              <div class="text-[10px] uppercase tracking-wider text-amber-400 font-bold flex items-center justify-between">
+                <span>Decision X-Ray</span>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">Live AI</span>
+              </div>
+              <div class="text-sm font-semibold text-white mt-1.5">Nike Air Zoom Purchase (₹8,499)</div>
+              <div class="flex items-center gap-2 mt-2 text-xs">
+                <span class="text-emerald-400 font-bold">✓ Feasible</span>
+                <span class="text-white/40">· Impact: -2.1% Goal Delay</span>
+              </div>
+            </div>
+
+            <!-- Health Score -->
+            <div class="sub-panel rounded-2xl p-4 flex items-center justify-between cursor-pointer hover:border-cyan-400/40 transition-all" onclick="playClickSound()">
+              <div>
+                <div class="text-[10px] uppercase tracking-wider text-cyan-400 font-bold">Financial Health</div>
+                <div class="text-xl font-bold text-white mt-0.5">88 / 100</div>
+                <div class="text-[10px] text-white/50">Top 5% of young earners</div>
+              </div>
+              <div class="w-12 h-12 rounded-full border-2 border-cyan-400/40 flex items-center justify-center font-bold text-xs text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.3)]">
+                A+
+              </div>
+            </div>
+          </div>
+
+          <!-- Col 3: Quick Pulse & Actions (3 cols) -->
+          <div class="col-span-3 sub-panel rounded-2xl p-5 flex flex-col justify-between">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-white/50 font-bold">Upcoming Debits</div>
+              <div class="space-y-3 mt-3 text-xs">
+                <div class="flex items-center justify-between pb-2 border-b border-white/5">
+                  <span class="text-white/80">Apartment Rent</span>
+                  <span class="font-semibold text-rose-400">-₹ 8,500</span>
+                </div>
+                <div class="flex items-center justify-between pb-2 border-b border-white/5">
+                  <span class="text-white/80">SIP Index Fund</span>
+                  <span class="font-semibold text-emerald-400">₹ 2,500</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-white/80">Cloud Storage</span>
+                  <span class="font-semibold text-white/60">-₹ 650</span>
+                </div>
+              </div>
+            </div>
+
+            <button class="w-full mt-4 py-2 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white border border-white/20 transition-all flex items-center justify-center gap-1.5" onclick="playClickSound()">
+              <span>⚡</span> Simulate Expense
+            </button>
+          </div>
+
+        </div>
+
+        <!-- Bottom Concept Recommendation Note -->
+        <div id="conceptInfoBox" class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs text-white/60">
+          <div class="flex items-center gap-2">
+            <span class="text-amber-400 font-bold">Recommendation:</span>
+            <span id="conceptDesc">Velvet Silk Dunes gives the signature Apple Vision Pro depth without distraction.</span>
+          </div>
+          <div class="text-[11px] text-emerald-400 font-mono">
+            Zero interference with core Finaura code
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 3 Big Action Recommendations for Frontend Launch -->
+    <div class="grid grid-cols-3 gap-5 mt-10 w-full max-w-4xl">
+      <div class="p-5 rounded-2xl bg-white/[0.03] border border-white/10 backdrop-blur-md">
+        <div class="text-amber-400 text-xs font-bold uppercase tracking-wider">1. Background Mood</div>
+        <div class="text-sm font-semibold text-white mt-1">Volumetric Silk & Fumes</div>
+        <div class="text-xs text-white/50 mt-1.5 leading-relaxed">
+          Currency rain was too busy; smooth organic silk dunes maintain executive prestige and optical glass contrast.
+        </div>
+      </div>
+
+      <div class="p-5 rounded-2xl bg-white/[0.03] border border-white/10 backdrop-blur-md">
+        <div class="text-cyan-400 text-xs font-bold uppercase tracking-wider">2. Spatial Immersion</div>
+        <div class="text-sm font-semibold text-white mt-1">3D Mouse Parallax Tilt</div>
+        <div class="text-xs text-white/50 mt-1.5 leading-relaxed">
+          Gentle responsive angle tilt as the user navigates, giving real Apple Vision Pro spatial depth in desktop browsers.
+        </div>
+      </div>
+
+      <div class="p-5 rounded-2xl bg-white/[0.03] border border-white/10 backdrop-blur-md">
+        <div class="text-emerald-400 text-xs font-bold uppercase tracking-wider">3. Live Readiness</div>
+        <div class="text-sm font-semibold text-white mt-1">Clean Production Build</div>
+        <div class="text-xs text-white/50 mt-1.5 leading-relaxed">
+          Fully self-contained CSS/JS without heavy external assets, allowing instant static deployment to Vercel, Netlify, or GitHub Pages.
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // ─── Canvas Ambient Engine ─────────────────────────────────────────────
+    const canvas = document.getElementById('ambientCanvas');
+    const ctx = canvas.getContext('2d');
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      initMeshNodes();
+    });
+
+    let currentConcept = 'silk-aurora';
+    let t = 0;
+
+    // Constellation Nodes
+    let nodes = [];
+    function initMeshNodes() {
+      nodes = [];
+      const count = Math.floor((width * height) / 22000);
+      for (let i = 0; i < count; i++) {
+        nodes.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.4,
+          vy: (Math.random() - 0.5) * 0.4,
+          radius: Math.random() * 2 + 1,
+          color: Math.random() > 0.5 ? '#38bdf8' : '#a855f7'
+        });
+      }
+    }
+    initMeshNodes();
+
+    function drawAmbient() {
+      t += 0.008;
+      ctx.clearRect(0, 0, width, height);
+
+      if (currentConcept === 'silk-aurora') {
+        // Deep obsidian violet gradient
+        const bgGrad = ctx.createLinearGradient(0, 0, width, height);
+        bgGrad.addColorStop(0, '#05030a');
+        bgGrad.addColorStop(0.5, '#0e071c');
+        bgGrad.addColorStop(1, '#040208');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        // Undulating Silk Dunes
+        for (let i = 0; i < 4; i++) {
+          ctx.beginPath();
+          const alpha = 0.14 - (i * 0.025);
+          ctx.fillStyle = `rgba(${120 + i * 25}, ${40 + i * 15}, ${220 - i * 15}, ${alpha})`;
+          ctx.moveTo(0, height);
+
+          for (let x = 0; x <= width; x += 18) {
+            const wave1 = Math.sin(x * 0.0024 + t * 0.6 + i * 1.2) * 80;
+            const wave2 = Math.cos(x * 0.005 - t * 0.35 + i) * 45;
+            const y = height * 0.68 - (i * 55) + wave1 + wave2;
+            ctx.lineTo(x, y);
+          }
+
+          ctx.lineTo(width, height);
+          ctx.closePath();
+          ctx.fill();
+
+          // Luminous crest line on top wave
+          if (i === 1) {
+            ctx.save();
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = `rgba(192, 132, 252, 0.45)`;
+            ctx.shadowColor = '#c084fc';
+            ctx.shadowBlur = 15;
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+      } 
+      else if (currentConcept === 'liquid-mesh') {
+        // Cyan / Emerald Liquid Caustics
+        const bgGrad = ctx.createLinearGradient(0, 0, width, height);
+        bgGrad.addColorStop(0, '#020b12');
+        bgGrad.addColorStop(0.5, '#041620');
+        bgGrad.addColorStop(1, '#01060a');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        for (let i = 0; i < 3; i++) {
+          ctx.beginPath();
+          const alpha = 0.12 - (i * 0.02);
+          ctx.fillStyle = `rgba(${16 + i * 15}, ${160 + i * 20}, ${200 - i * 10}, ${alpha})`;
+          ctx.moveTo(0, height);
+
+          for (let x = 0; x <= width; x += 20) {
+            const wave1 = Math.sin(x * 0.003 + t * 0.7 + i) * 60;
+            const wave2 = Math.cos(x * 0.004 - t * 0.5 + i * 2) * 50;
+            const y = height * 0.6 - (i * 50) + wave1 + wave2;
+            ctx.lineTo(x, y);
+          }
+          ctx.lineTo(width, height);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+      else if (currentConcept === 'constellation') {
+        // High-Tech Connected Financial Intelligence Mesh
+        ctx.fillStyle = '#030509';
+        ctx.fillRect(0, 0, width, height);
+
+        // Update and draw nodes
+        for (let i = 0; i < nodes.length; i++) {
+          const n = nodes[i];
+          n.x += n.vx;
+          n.y += n.vy;
+          if (n.x < 0 || n.x > width) n.vx *= -1;
+          if (n.y < 0 || n.y > height) n.vy *= -1;
+
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
+          ctx.fillStyle = n.color;
+          ctx.shadowColor = n.color;
+          ctx.shadowBlur = 8;
+          ctx.fill();
+
+          // Connect nearby nodes
+          for (let j = i + 1; j < nodes.length; j++) {
+            const n2 = nodes[j];
+            const dx = n.x - n2.x;
+            const dy = n.y - n2.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < 130) {
+              ctx.beginPath();
+              ctx.strokeStyle = `rgba(168, 85, 247, ${0.18 * (1 - dist / 130)})`;
+              ctx.lineWidth = 0.8;
+              ctx.moveTo(n.x, n.y);
+              ctx.lineTo(n2.x, n2.y);
+              ctx.stroke();
+            }
+          }
+        }
+      }
+      else if (currentConcept === 'obsidian-hearth') {
+        // Warm living hearth glow at bottom, pure dark obsidian plate
+        ctx.fillStyle = '#050608';
+        ctx.fillRect(0, 0, width, height);
+
+        const hearth = ctx.createRadialGradient(width / 2, height * 1.1, 50, width / 2, height, height * 0.7);
+        hearth.addColorStop(0, 'rgba(249, 115, 22, 0.28)');
+        hearth.addColorStop(0.5, 'rgba(234, 88, 12, 0.08)');
+        hearth.addColorStop(1, 'transparent');
+        ctx.fillStyle = hearth;
+        ctx.fillRect(0, 0, width, height);
+      }
+
+      requestAnimationFrame(drawAmbient);
+    }
+    drawAmbient();
+
+    // ─── Concept Switching ─────────────────────────────────────────────
+    const descs = {
+      'silk-aurora': 'Velvet Silk Dunes gives the signature Apple Vision Pro depth without distraction.',
+      'liquid-mesh': 'Liquid Wealth Caustics creates living organic liquidity pulses behind the Safe-to-Spend plate.',
+      'neural-mesh': 'Neural Financial Mesh gives an intelligent algorithmic AI-connected feeling to the spatial layout.',
+      'obsidian-hearth': 'Obsidian Hearth offers absolute contrast with warm hearth glow, optimal for reading financial numbers.'
+    };
+
+    window.setConcept = function(concept, btn) {
+      currentConcept = concept;
+      document.querySelectorAll('.concept-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const descEl = document.getElementById('conceptDesc');
+      if (descEl && descs[concept]) {
+        descEl.textContent = descs[concept];
+      }
+      playClickSound();
+    };
+
+    // ─── 3D Mouse Parallax Tilt ─────────────────────────────────────────
+    let parallaxEnabled = true;
+    const card = document.getElementById('spatialCard');
+    const container = document.getElementById('cardContainer');
+
+    window.addEventListener('mousemove', (e) => {
+      if (!parallaxEnabled || !card) return;
+      const x = (e.clientX / window.innerWidth) - 0.5;
+      const y = (e.clientY / window.innerHeight) - 0.5;
+
+      const tiltX = -y * 14; // degrees
+      const tiltY = x * 18;  // degrees
+
+      card.style.transform = `rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg)`;
+    });
+
+    window.toggleParallax = function() {
+      parallaxEnabled = !parallaxEnabled;
+      const btn = document.getElementById('parallaxToggle');
+      if (parallaxEnabled) {
+        btn.innerHTML = '<span>👁️</span> 3D Tilt: ON';
+        btn.className = 'px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 hover:bg-emerald-500/30 transition-all flex items-center gap-1.5';
+      } else {
+        card.style.transform = 'rotateX(0deg) rotateY(0deg)';
+        btn.innerHTML = '<span>👁️</span> 3D Tilt: OFF';
+        btn.className = 'px-3 py-1.5 rounded-full text-xs font-medium bg-white/10 text-white/50 border border-white/20 hover:text-white transition-all flex items-center gap-1.5';
+      }
+      playClickSound();
+    };
+
+    // ─── VisionOS Web Audio Synthesizer (Zero external files) ───────────
+    let audioEnabled = true;
+    let audioCtx = null;
+
+    function playClickSound() {
+      if (!audioEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        // High crystal glass tick sound (VisionOS spatial UI haptic feedback)
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(1200, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(450, audioCtx.currentTime + 0.04);
+
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.04);
+      } catch (e) {
+        // ignore audio errors
+      }
+    }
+
+    window.toggleSpatialAudio = function() {
+      audioEnabled = !audioEnabled;
+      const btn = document.getElementById('audioToggle');
+      if (audioEnabled) {
+        btn.innerHTML = '<span>🔊</span> Vision Sound: ON';
+        btn.className = 'px-3 py-1.5 rounded-full text-xs font-medium bg-white/10 text-white/80 border border-white/20 hover:text-white transition-all flex items-center gap-1.5';
+        playClickSound();
+      } else {
+        btn.innerHTML = '<span>🔇</span> Vision Sound: OFF';
+        btn.className = 'px-3 py-1.5 rounded-full text-xs font-medium bg-white/5 text-white/40 border border-white/10 hover:text-white transition-all flex items-center gap-1.5';
+      }
+    };
+  </script>
+</body>
+</html>

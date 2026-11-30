@@ -1,0 +1,6 @@
+# Large video assets (not needed in GitHub Pages)
+money-rain.mp4
+
+# System files
+.DS_Store
+Thumbs.db
