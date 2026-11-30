@@ -908,22 +908,29 @@
   /* ---------------------------------------------------------
      FAR LEFT: Floating Pill Capsule (VisionOS navigation dock)
      --------------------------------------------------------- */
+  /* ── Side dock moved to bottom horizontal bar ── */
   .side-dock-capsule {
-    margin-top: 140px;
-    background: rgba(28, 32, 46, 0.52);
+    /* Remove from left column flow */
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    margin-top: 0;
+    background: rgba(18, 20, 32, 0.78);
     backdrop-filter: blur(48px) saturate(210%);
     -webkit-backdrop-filter: blur(48px) saturate(210%);
     border: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: 40px;
-    padding: 10px 8px;
+    border-radius: 999px;
+    padding: 8px 20px;
     display: flex;
-    flex-direction: column;
-    gap: 12px;
+    flex-direction: row;
+    gap: 6px;
     box-shadow: 
       0 20px 45px rgba(0, 0, 0, 0.65),
       inset 0 1.5px 1.5px rgba(255, 255, 255, 0.35),
       inset 0 -1px 1.5px rgba(0, 0, 0, 0.4);
     flex-shrink: 0;
+    z-index: 200;
   }
 
   .dock-icon-btn {
@@ -948,12 +955,15 @@
   .dock-icon-btn.active::after {
     content: '';
     position: absolute;
-    right: -2px;
-    width: 4px;
-    height: 12px;
-    border-radius: 2px;
+    bottom: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 14px;
+    height: 3px;
+    border-radius: 999px;
     background: var(--amber-accent);
     box-shadow: 0 0 8px rgba(245, 158, 11, 0.8);
+    right: unset;
   }
 
   /* ---------------------------------------------------------
@@ -1083,7 +1093,7 @@
       inset 0 1.5px 2px rgba(255, 255, 255, 0.55),
       inset 0 -1px 2px rgba(255, 255, 255, 0.1),
       0 0 45px rgba(255, 255, 255, 0.05);
-    padding: 24px 28px;
+    padding: 24px 28px 80px 28px; /* extra bottom padding for fixed bottom dock */
     position: relative;
     min-height: 82vh;
     cursor: default;
@@ -1113,22 +1123,9 @@
   }
 
   /* Floating Swipe Navigation Bar */
+  /* Swipe control pill — HIDDEN (navigation now via bottom dock) */
   .swipe-control-pill {
-    position: absolute;
-    bottom: -18px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 50;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 14px;
-    border-radius: 999px;
-    background: rgba(10, 13, 24, 0.85);
-    backdrop-filter: blur(24px) saturate(180%);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 20px rgba(168, 85, 247, 0.25);
+    display: none !important;
   }
 
   .swipe-btn {
@@ -1671,17 +1668,9 @@
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   }
 
-  /* Bottom Floating Action Dock */
+  /* Bottom Floating Action Dock — HIDDEN (replaced by bottom side-dock) */
   .bottom-dock-wrapper {
-    position: absolute;
-    bottom: -22px;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    z-index: 50;
+    display: none !important;
   }
 
   .dock-pill-bar {
@@ -3700,6 +3689,7 @@
     }
 
     const bgPresets = {
+      purple:'radial-gradient(ellipse 80% 60% at 50% 100%, rgba(168,85,247,0.35) 0%, rgba(56,189,248,0.15) 50%, transparent 70%), linear-gradient(180deg,#06040f 0%,#040308 100%)',
       dark:  'radial-gradient(ellipse 70% 45% at 50% 100%, rgba(249,115,22,0.28) 0%, transparent 60%), url("images/room-bg.jpg") center/cover no-repeat, linear-gradient(180deg,#090a10 0%,#050608 100%)',
       warm:  'radial-gradient(ellipse 70% 45% at 50% 100%, rgba(249,115,22,0.38) 0%, transparent 60%), url("images/room-bg.jpg") center/cover no-repeat, linear-gradient(180deg,#120804 0%,#080504 100%)',
       navy:  'radial-gradient(ellipse 70% 45% at 50% 100%, rgba(56,189,248,0.2) 0%, transparent 60%), url("images/room-bg.jpg") center/cover no-repeat, linear-gradient(180deg,#06091a 0%,#030510 100%)',
@@ -4267,6 +4257,12 @@
       }
       renderAmoledWaves();
     })();
+
+    // ─── Set AMOLED as default background on load ───
+    window.addEventListener('DOMContentLoaded', () => {
+      const amoledBtn = document.querySelector('.cust-theme-btn[onclick*="amoled"]');
+      if (amoledBtn) setBg('amoled', amoledBtn);
+    });
 
     window.addEventListener('load', () => {
       initCrystalClearLiquidGlass();
